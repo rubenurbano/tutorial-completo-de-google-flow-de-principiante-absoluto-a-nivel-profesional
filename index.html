@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutorial Google Flow: De Principiante Absoluto a Nivel Profesional by Rubén Sbarsky</title>
+  <style>
+    :root {
+      --color-pastel: #FFD7D9;
+      --color-salmon: #F99490;
+      --color-terracotta: #DD6450;
+      --color-sienna: #A74926;
+      --color-espresso: #603218;
+      --color-mahogany: #7D361C;
+      --color-clay: #C4553B;
+      --color-rust: #843B1F;
+
+      --bg-app: #FFF8F7;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FFECEE;
+      --border-default: #FFD7D9;
+      --text-primary: #603218;
+      --text-secondary: #7C462A;
+      --text-accent: #A74926;
+      --shadow-card: 0 8px 24px rgba(96, 50, 24, 0.08);
+      --font-scale: 1;
+    }
+
+    html.dark {
+      --bg-app: #1F1008;
+      --bg-card: #2D170C;
+      --bg-subtle: #1F1008;
+      --border-default: #4D2815;
+      --text-primary: #FFF1F0;
+      --text-secondary: #F8DDDC;
+      --text-accent: #F99490;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Barra superior fija */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-default);
+      box-shadow: 0 4px 14px rgba(96, 50, 24, 0.06);
+    }
+
+    .topbar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .brand-compact {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .brand-compact-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .tool-btn:hover, .tool-btn:focus-visible {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      outline: 2px solid var(--color-terracotta);
+      outline-offset: 1px;
+    }
+
+    /* Barra de navegación de pestañas */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px 10px;
+      overflow-x: auto;
+      max-width: 1200px;
+      margin: 0 auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-bar::-webkit-scrollbar {
+      height: 4px;
+    }
+    .nav-bar::-webkit-scrollbar-thumb {
+      background: var(--color-terracotta);
+      border-radius: 4px;
+    }
+
+    .chip {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--color-terracotta);
+    }
+
+    .chip.active {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      border-color: var(--color-sienna);
+      box-shadow: 0 4px 10px rgba(167, 73, 38, 0.3);
+    }
+
+    /* Barra de progreso */
+    .progress-track {
+      height: 4px;
+      width: 100%;
+      background: var(--bg-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #A74926 0%, #DD6450 50%, #F99490 100%);
+      transition: width 0.3s ease;
+    }
+
+    /* Buscador rápido */
+    .search-drawer {
+      display: none;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-default);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .search-drawer.open {
+      display: block;
+    }
+
+    .search-input-wrap {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--color-terracotta);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .search-results {
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .search-hit {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+    }
+
+    .search-hit strong {
+      color: var(--text-accent);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Menú lateral sándwich (#dr) */
+    #dr {
+      position: fixed;
+      top: 98px;
+      left: 0;
+      bottom: 0;
+      width: min(330px, 88vw);
+      background: #2D170C;
+      border-right: 1px solid #4D2815;
+      transform: translateX(-105%);
+      transition: transform 0.25s ease;
+      z-index: 50;
+      overflow-y: auto;
+      padding: 12px;
+      box-shadow: 8px 0 24px rgba(0, 0, 0, 0.45);
+    }
+
+    #dr.o {
+      transform: translateX(0);
+    }
+
+    .dr-header {
+      color: #FFD7D9;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 10px 10px;
+      border-bottom: 1px solid #4D2815;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #dr a {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #FFF1F0;
+      cursor: pointer;
+      min-height: 44px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 4px;
+      transition: background 0.15s ease;
+    }
+
+    #dr a:hover, #dr a:focus-visible {
+      background: rgba(255, 215, 217, 0.12);
+      outline: 2px solid #F99490;
+    }
+
+    #dr a.on {
+      background: rgba(221, 100, 80, 0.28);
+      color: #FFD7D9;
+      border-left: 4px solid #DD6450;
+    }
+
+    /* Contenedor principal */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 12px 96px;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeTab 0.25s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeTab {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #603218 0%, #7D361C 50%, #A74926 100%);
+      color: #FFF1F0;
+      border-radius: 20px;
+      padding: 20px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255, 215, 217, 0.25);
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title-row h1 {
+      font-size: clamp(1.3rem, 4.8vw, 2.05rem);
+      line-height: 1.22;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .hero-subtitle {
+      color: #FFD7D9;
+      font-size: 0.98rem;
+      margin-bottom: 16px;
+    }
+
+    .hero-svg-stage {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1F1008;
+      border: 1px solid rgba(249, 148, 144, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-svg-stage svg, .hero-svg-stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Botones generales */
+    .btn-primary {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: none;
+      background: #DD6450;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: #A74926;
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--color-pastel);
+      color: #603218;
+    }
+
+    /* Tarjetas de contenido */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    h2.section-heading {
+      font-size: clamp(1.25rem, 4vw, 1.65rem);
+      color: var(--text-accent);
+      margin-bottom: 14px;
+      font-weight: 900;
+      line-height: 1.25;
+      border-bottom: 2px solid var(--border-default);
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      color: var(--text-primary);
+      margin: 14px 0 8px;
+      font-weight: 800;
+    }
+
+    h4 {
+      font-size: 1rem;
+      color: var(--text-accent);
+      margin: 12px 0 6px;
+      font-weight: 800;
+    }
+
+    p {
+      margin-bottom: 10px;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      background: var(--bg-subtle);
+      color: var(--text-accent);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      border: 1px solid var(--border-default);
+    }
+
+    .callout {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--color-terracotta);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0;
+    }
+
+    /* Tablas responsivas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 14px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-default);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    tr:nth-child(even) td {
+      background: var(--bg-subtle);
+    }
+
+    /* Bloques de Prompts copiables */
+    .prompt-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--color-terracotta);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .prompt-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .prompt-badge {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      margin-bottom: 8px;
+    }
+
+    .copy-btn {
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--color-sienna);
+      background: var(--color-sienna);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .copy-btn:hover {
+      background: var(--color-espresso);
+    }
+
+    /* Enlaces externos con botón obligatorio */
+    .link-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      margin-bottom: 10px;
+    }
+
+    .link-info {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .link-title {
+      font-weight: 800;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .link-url {
+      font-size: 0.8rem;
+      color: var(--text-accent);
+      word-break: break-all;
+    }
+
+    .link-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .open-ext-btn {
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--color-terracotta);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.84rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    .open-ext-btn:hover {
+      background: var(--color-sienna);
+    }
+
+    /* Acordeones Q&A y desplegables */
+    .qa-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    details.qa-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    details.qa-item summary {
+      padding: 14px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      color: var(--text-primary);
+    }
+
+    details.qa-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.qa-item summary::after {
+      content: "+";
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--color-terracotta);
+      flex-shrink: 0;
+    }
+
+    details.qa-item[open] summary::after {
+      content: "−";
+    }
+
+    details.qa-item[open] summary {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .qa-answer {
+      padding: 14px 16px;
+      color: var(--text-primary);
+    }
+
+    /* Checklist interactivo */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      margin-bottom: 8px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--color-sienna);
+      flex-shrink: 0;
+    }
+
+    .check-item.done span {
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    /* Navegación fija al final de cada pestaña */
+    .tab-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border-default);
+    }
+
+    .tab-footer-nav .nav-step-btn {
+      flex: 1 1 140px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid var(--color-sienna);
+    }
+
+    .nav-prev {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-next {
+      background: var(--color-sienna);
+      color: #FFFFFF;
+    }
+
+    /* Firma obligatoria al final de cada pestaña */
+    .author-signature {
+      margin-top: 22px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--color-terracotta);
+      text-align: center;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--text-accent);
+      font-size: 0.9rem;
+    }
+
+    /* Botones flotantes arrastrables (INICIO y ARRIBA) */
+    .float-btn {
+      position: fixed;
+      z-index: 45;
+      min-width: 54px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid #FFD7D9;
+      background: #603218;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.8rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .float-btn:active {
+      cursor: grabbing;
+    }
+
+    #btnFloatHome {
+      bottom: 18px;
+      left: 14px;
+      background: #A74926;
+    }
+
+    #btnFloatTop {
+      bottom: 18px;
+      right: 14px;
+      background: #603218;
+    }
+
+    /* Toast de notificación */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2D170C;
+      color: #FFD7D9;
+      border: 1px solid #DD6450;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Créditos destacados */
+    .credits-author {
+      font-size: clamp(1.8rem, 6vw, 2.7rem);
+      font-weight: 950;
+      color: var(--color-terracotta);
+      text-align: center;
+      margin: 14px 0 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .credits-role {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+
+    /* Animaciones SVG */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    @keyframes floatNode {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -120; }
+    }
+
+    .svg-orbit-cw { transform-origin: 200px 230px; animation: spinSlow 24s linear infinite; }
+    .svg-orbit-ccw { transform-origin: 200px 230px; animation: spinReverse 18s linear infinite; }
+    .svg-pulse { transform-origin: 200px 230px; animation: pulseGlow 3.6s ease-in-out infinite; }
+    .svg-float-1 { animation: floatNode 4.2s ease-in-out infinite; }
+    .svg-float-2 { animation: floatNode 5.1s ease-in-out infinite 0.8s; }
+    .svg-stream { stroke-dasharray: 12 8; animation: dashFlow 3s linear infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .svg-orbit-cw, .svg-orbit-ccw, .svg-pulse, .svg-float-1, .svg-float-2, .svg-stream {
+        animation: none !important;
+      }
+    }
+
+    /* Estilos de impresión A4 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 12mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .topbar, #dr, .float-btn, .tab-footer-nav, .qa-controls, .copy-btn, .open-ext-btn, .toast {
+        display: none !important;
+      }
+      main {
+        max-width: 100%;
+        padding: 0;
+      }
+      .tab-section {
+        display: block !important;
+        margin-bottom: 18pt;
+      }
+      .hero-card, .card, .prompt-box, .callout, details.qa-item {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        border: 1px solid #666666 !important;
+        box-shadow: none !important;
+      }
+      .hero-card h1, .hero-subtitle, h2, h3, h4, p, li, th, td {
+        color: #000000 !important;
+      }
+      th {
+        background: #EEEEEE !important;
+      }
+      .table-wrap {
+        overflow: visible !important;
+      }
+      table {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Plantilla maestra única del SVG Hero animado (se extrae y elimina del DOM al iniciar) -->
+  <template id="hero-svg-template">
+    <svg viewBox="0 0 400 500" width="400" height="500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración animada de Google Flow: estudio creativo de IA que transforma texto e ingredientes en imágenes de catálogo y escenas cinematográficas">
+      <defs>
+        <linearGradient id="__GID_BG__" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1F1008" />
+          <stop offset="50%" stop-color="#3B1A0D" />
+          <stop offset="100%" stop-color="#603218" />
+        </linearGradient>
+        <linearGradient id="__GID_CORE__" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFD7D9" />
+          <stop offset="45%" stop-color="#F99490" />
+          <stop offset="100%" stop-color="#DD6450" />
+        </linearGradient>
+        <linearGradient id="__GID_BEAM__" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#F99490" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#DD6450" stop-opacity="0" />
+        </linearGradient>
+        <filter id="__GID_GLOW__" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Fondo cinematográfico 4:5 -->
+      <rect width="400" height="500" fill="url(#__GID_BG__)" />
+
+      <!-- Rejilla de estudio y ondas de energía -->
+      <g stroke="#F99490" stroke-opacity="0.14" stroke-width="1">
+        <line x1="0" y1="90" x2="400" y2="90" />
+        <line x1="0" y1="230" x2="400" y2="230" />
+        <line x1="0" y1="370" x2="400" y2="370" />
+        <line x1="80" y1="0" x2="80" y2="500" />
+        <line x1="200" y1="0" x2="200" y2="500" />
+        <line x1="320" y1="0" x2="320" y2="500" />
+      </g>
+
+      <!-- Haz de proyección superior -->
+      <polygon points="200,230 60,40 340,40" fill="url(#__GID_BEAM__)" />
+
+      <!-- Órbitas concéntricas del motor multimodal Nano Banana + Omni Flash -->
+      <g class="svg-orbit-cw">
+        <circle cx="200" cy="230" r="135" fill="none" stroke="#F99490" stroke-width="1.5" stroke-dasharray="10 8" stroke-opacity="0.65" />
+        <circle cx="200" cy="95" r="7" fill="#FFD7D9" filter="url(#__GID_GLOW__)" />
+        <circle cx="335" cy="230" r="6" fill="#DD6450" />
+      </g>
+
+      <g class="svg-orbit-ccw">
+        <circle cx="200" cy="230" r="98" fill="none" stroke="#FFD7D9" stroke-width="2" stroke-dasharray="22 12" stroke-opacity="0.75" />
+        <circle cx="102" cy="230" r="6" fill="#F99490" />
+        <circle cx="200" cy="328" r="7" fill="#FFD7D9" />
+      </g>
+
+      <!-- Flujos de datos conectando Prompt -> Núcleo -> Fotogramas -->
+      <path class="svg-stream" d="M 68 110 C 120 140, 150 180, 200 230" fill="none" stroke="#FFD7D9" stroke-width="2.5" />
+      <path class="svg-stream" d="M 332 110 C 280 140, 250 180, 200 230" fill="none" stroke="#F99490" stroke-width="2.5" />
+      <path class="svg-stream" d="M 200 230 C 150 290, 115 340, 88 405" fill="none" stroke="#DD6450" stroke-width="2.5" />
+      <path class="svg-stream" d="M 200 230 C 250 290, 285 340, 312 405" fill="none" stroke="#FFD7D9" stroke-width="2.5" />
+
+      <!-- Núcleo Central: Lente / Obturador Cinematográfico IA -->
+      <g class="svg-pulse" filter="url(#__GID_GLOW__)">
+        <circle cx="200" cy="230" r="56" fill="#2D170C" stroke="url(#__GID_CORE__)" stroke-width="4" />
+        <circle cx="200" cy="230" r="38" fill="none" stroke="#FFD7D9" stroke-width="1.5" stroke-opacity="0.8" />
+        <!-- Icono Play / Fotograma central -->
+        <polygon points="190,212 222,230 190,248" fill="url(#__GID_CORE__)" />
+      </g>
+
+      <!-- Tarjeta flotante superior izquierda: PROMPT & TEXT-TO-IMAGE -->
+      <g class="svg-float-1">
+        <rect x="24" y="54" width="118" height="58" rx="12" fill="#2D170C" stroke="#F99490" stroke-width="1.8" />
+        <text x="36" y="76" fill="#FFD7D9" font-size="10" font-weight="800" font-family="sans-serif">NANO BANANA</text>
+        <rect x="36" y="84" width="82" height="6" rx="3" fill="#DD6450" />
+        <rect x="36" y="95" width="58" height="5" rx="2.5" fill="#F99490" opacity="0.7" />
+      </g>
+
+      <!-- Tarjeta flotante superior derecha: INGREDIENTES -->
+      <g class="svg-float-2">
+        <rect x="258" y="54" width="118" height="58" rx="12" fill="#2D170C" stroke="#FFD7D9" stroke-width="1.8" />
+        <text x="270" y="76" fill="#FFD7D9" font-size="10" font-weight="800" font-family="sans-serif">INGREDIENTES</text>
+        <circle cx="282" cy="94" r="9" fill="#DD6450" />
+        <rect x="298" y="88" width="64" height="5" rx="2.5" fill="#FFD7D9" />
+        <rect x="298" y="97" width="46" height="5" rx="2.5" fill="#F99490" />
+      </g>
+
+      <!-- Línea de tiempo inferior: SCENEBUILDER & VÍDEO -->
+      <g>
+        <rect x="32" y="388" width="336" height="84" rx="14" fill="#2D170C" stroke="#DD6450" stroke-width="2" />
+        <text x="48" y="410" fill="#FFD7D9" font-size="11" font-weight="800" font-family="sans-serif">GOOGLE FLOW STUDIO · 9:16 / 16:9 · OMNI FLASH</text>
+        <rect x="48" y="422" width="92" height="34" rx="7" fill="#A74926" stroke="#FFD7D9" stroke-width="1" />
+        <text x="64" y="443" fill="#FFFFFF" font-size="10" font-weight="700" font-family="sans-serif">ESCENA 01</text>
+        <rect x="152" y="422" width="92" height="34" rx="7" fill="#DD6450" stroke="#FFD7D9" stroke-width="1" />
+        <text x="168" y="443" fill="#FFFFFF" font-size="10" font-weight="700" font-family="sans-serif">ESCENA 02</text>
+        <rect x="256" y="422" width="96" height="34" rx="7" fill="#603218" stroke="#F99490" stroke-width="1" />
+        <text x="274" y="443" fill="#FFD7D9" font-size="10" font-weight="700" font-family="sans-serif">SYNTHID ✓</text>
+      </g>
+    </svg>
+  </template>
+
+  <!-- Barra superior fija con logo SVG integrado, controles y pestañas -->
+  <header class="topbar">
+    <div class="topbar-head">
+      <div class="brand-compact" id="brandHomeTrigger" title="Ir a Inicio">
+        <!-- Logo Tutoriales IA vectorizado en SVG pequeño (basado en logo tutoriales IA.jpeg) -->
+        <svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Tutoriales IA">
+          <defs>
+            <linearGradient id="logoGradTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="55%" stop-color="#0EA5E9" />
+              <stop offset="100%" stop-color="#8B5CF6" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="14" fill="#0B132B" />
+          <path d="M32 6 L54 14 V31 C54 45 44 54 32 59 C20 54 10 45 10 31 V14 Z" fill="none" stroke="url(#logoGradTop)" stroke-width="3.2" />
+          <path d="M30 17 C22 17 18 23 18 30 C18 37 22 43 30 43" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="40" cy="22" r="2.2" fill="#38BDF8" />
+          <circle cx="44" cy="30" r="2.2" fill="#8B5CF6" />
+          <circle cx="40" cy="38" r="2.2" fill="#38BDF8" />
+          <line x1="34" y1="22" x2="40" y2="22" stroke="#38BDF8" stroke-width="1.8" />
+          <line x1="34" y1="30" x2="44" y2="30" stroke="#8B5CF6" stroke-width="1.8" />
+          <line x1="34" y1="38" x2="40" y2="38" stroke="#38BDF8" stroke-width="1.8" />
+          <circle cx="32" cy="30" r="8.5" fill="#0F172A" stroke="#38BDF8" stroke-width="2" />
+          <polygon points="30,26 36,30 30,34" fill="#38BDF8" />
+        </svg>
+        <span class="brand-compact-title">Google Flow · Tutorial</span>
+      </div>
+
+      <div class="topbar-tools">
+        <button class="tool-btn" id="btnToggleSearch" aria-label="Buscar en el tutorial" title="Buscar">🔍</button>
+        <button class="tool-btn" id="btnFontDec" aria-label="Reducir tamaño de letra" title="Reducir letra">A-</button>
+        <button class="tool-btn" id="btnFontInc" aria-label="Aumentar tamaño de letra" title="Aumentar letra">A+</button>
+        <button class="tool-btn" id="btnToggleTheme" aria-label="Cambiar tema claro u oscuro" title="Tema claro/oscuro">🌓</button>
+        <button class="tool-btn" id="btnPrint" aria-label="Imprimir o guardar en PDF" title="Imprimir / PDF">🖨️</button>
+      </div>
+    </div>
+
+    <!-- Buscador desplegable -->
+    <div class="search-drawer" id="searchDrawer">
+      <div class="search-input-wrap">
+        <input type="search" id="searchInput" class="search-input" placeholder="Buscar conceptos, modelos, créditos, prompts..." aria-label="Término de búsqueda" />
+        <button class="tool-btn" id="btnCloseSearch" aria-label="Cerrar buscador">✕</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <!-- Barra de navegación con botón Índice como primer elemento y nombres descriptivos -->
+    <nav class="nav-bar" id="mainNav" aria-label="Secciones del tutorial">
+      <button class="chip" id="mb" aria-label="Abrir índice" aria-expanded="false">☰ Índice</button>
+      <button class="chip active" data-tab="0">INICIO</button>
+      <button class="chip" data-tab="1">Fundamentos</button>
+      <button class="chip" data-tab="2">Créditos y Planes</button>
+      <button class="chip" data-tab="3">Imágenes IA</button>
+      <button class="chip" data-tab="4">Vídeos y Escenas</button>
+      <button class="chip" data-tab="5">Nivel Profesional</button>
+      <button class="chip" data-tab="6">Seguridad y Privacidad</button>
+      <button class="chip" data-tab="7">10 Casos Prácticos</button>
+      <button class="chip" data-tab="8">Buenas Prácticas</button>
+      <button class="chip" data-tab="9">10 Proyectos</button>
+      <button class="chip" data-tab="10">Glosario</button>
+      <button class="chip" data-tab="11">33 Preguntas (Q&A)</button>
+      <button class="chip" data-tab="12">ERRORES</button>
+      <button class="chip" data-tab="13">PROMPTS</button>
+      <button class="chip" data-tab="14">FUENTES</button>
+      <button class="chip" data-tab="15">CRÉDITOS</button>
+    </nav>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <!-- Panel lateral índice (#dr) -->
+  <aside id="dr" aria-label="Índice maestro del tutorial"></aside>
+
+  <main id="mainContent">
+
+    <!-- =========================================================
+         PESTAÑA 0: INICIO
+         ========================================================= -->
+    <section class="tab-section active" data-t="INICIO — Portada e Índice">
+      <div class="hero-card">
+        <div class="hero-title-row">
+          <!-- Logo Tutoriales IA integrado en SVG a la izquierda del título principal -->
+          <svg width="52" height="52" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Tutoriales IA" style="flex-shrink:0;">
+            <defs>
+              <linearGradient id="logoGradHero" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="55%" stop-color="#0EA5E9" />
+                <stop offset="100%" stop-color="#8B5CF6" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="14" fill="#0B132B" stroke="#38BDF8" stroke-width="1.5" />
+            <path d="M32 6 L54 14 V31 C54 45 44 54 32 59 C20 54 10 45 10 31 V14 Z" fill="none" stroke="url(#logoGradHero)" stroke-width="3.2" />
+            <path d="M30 17 C22 17 18 23 18 30 C18 37 22 43 30 43" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="40" cy="22" r="2.4" fill="#38BDF8" />
+            <circle cx="44" cy="30" r="2.4" fill="#8B5CF6" />
+            <circle cx="40" cy="38" r="2.4" fill="#38BDF8" />
+            <line x1="34" y1="22" x2="40" y2="22" stroke="#38BDF8" stroke-width="1.8" />
+            <line x1="34" y1="30" x2="44" y2="30" stroke="#8B5CF6" stroke-width="1.8" />
+            <line x1="34" y1="38" x2="40" y2="38" stroke="#38BDF8" stroke-width="1.8" />
+            <circle cx="32" cy="30" r="8.5" fill="#0F172A" stroke="#38BDF8" stroke-width="2" />
+            <polygon points="30,26 36,30 30,34" fill="#38BDF8" />
+          </svg>
+          <h1>Tutorial Completo de Google Flow: De Principiante Absoluto a Nivel Profesional by Rubén Sbarsky</h1>
+        </div>
+        <p class="hero-subtitle">Guía autodidacta paso a paso basada en el tutorial de Google Flow y en la documentación oficial de Google.</p>
+
+        <!-- Instancia 1 del SVG Hero Animado -->
+        <div class="hero-svg-stage" id="svgHeroHome"></div>
+
+        <div class="hero-actions">
+          <button class="btn-primary" id="btnStartTutorial">Empezar desde Fundamentos →</button>
+          <button class="btn-secondary" id="ix">☰ Ver índice</button>
+          <button class="btn-secondary" id="btnToggleAnimHome">⏯ Pausar / Reanudar animación</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-heading">Propósito y Alcance de esta Guía</h2>
+        <p>Este documento está diseñado para que cualquier persona, sin conocimientos previos de diseño, edición de vídeo ni programación, pueda dominar <strong>Google Flow</strong> de forma completamente autónoma. A lo largo de sus secciones avanzarás desde cómo abrir la herramienta por primera vez hasta el uso de funciones avanzadas como el Creador de Escenas, la extracción de capas transparentes, la creación de herramientas personalizadas y la integración con flujos de marketing digital.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-heading">Índice Maestro Jerárquico</h2>
+        <ol>
+          <li><strong>Fundamentos, Requisitos y Primeros Pasos</strong>
+            <ul>
+              <li>1.1. Qué es Google Flow y qué modelos de inteligencia artificial utiliza</li>
+              <li>1.2. Requisitos técnicos, de cuenta y disponibilidad geográfica</li>
+              <li>1.3. Acceso inicial, interfaz principal y organización por proyectos</li>
+            </ul>
+          </li>
+          <li><strong>Sistema de Créditos, Planes de Suscripción y Límites de Uso</strong>
+            <ul>
+              <li>2.1. Diferencia entre generación de imágenes (0 créditos) y generación de vídeos</li>
+              <li>2.2. Comparativa de planes: Gratuito, Google AI Plus, Pro, Ultra y Workspace</li>
+              <li>2.3. Restricciones en horas pico y gestión responsable de cuentas</li>
+            </ul>
+          </li>
+          <li><strong>Creación de Imágenes Publicitarias y Cinematográficas desde Cero</strong>
+            <ul>
+              <li>3.1. Configuración del panel de imagen: modelos, relación de aspecto y número de versiones</li>
+              <li>3.2. Generación de imagen por texto (Text-to-Image) sin referencias</li>
+              <li>3.3. Uso de imágenes de referencia (Ingredientes) para fotografía de catálogo</li>
+              <li>3.4. Integración de tipografía y diseño de anuncios verticales (9:16)</li>
+              <li>3.5. Edición conversacional iterativa, historial de versiones y descarga en tamaño original</li>
+            </ul>
+          </li>
+          <li><strong>Creación y Edición de Vídeos con Inteligencia Artificial</strong>
+            <ul>
+              <li>4.1. Configuración del panel de vídeo: modelos, resolución (720p/1080p), duración e intentos</li>
+              <li>4.2. Modo Fotogramas: animación a partir de fotograma inicial y final</li>
+              <li>4.3. Modo Ingredientes: mantener la coherencia de un producto o personaje en movimiento</li>
+              <li>4.4. Sonido integrado, edición de clips y uso del Creador de Escenas (Scenebuilder)</li>
+            </ul>
+          </li>
+          <li><strong>Nivel Avanzado y Profesional: Agente, Capas, Herramientas, Avatares e Integraciones</strong>
+            <ul>
+              <li>5.1. El Agente de Google Flow y la generación de variantes por lotes</li>
+              <li>5.2. Nano Banana 3: extracción en capas PNG transparentes y gráficos vectoriales</li>
+              <li>5.3. Herramientas personalizadas (Flow Tools) y flujos automatizables</li>
+              <li>5.4. Creación y uso de Avatares (<code>@me</code>) y restricciones por región</li>
+              <li>5.5. Integraciones externas y flujo profesional (ChatGPT/Gemini, Canva, Meta Ads, YouTube)</li>
+            </ul>
+          </li>
+          <li><strong>Seguridad, Privacidad, Propiedad y Cumplimiento</strong>
+            <ul>
+              <li>6.1. Marca de agua invisible SynthID y transparencia de contenido generado por IA</li>
+              <li>6.2. Privacidad de datos, control de mejora del producto y eliminación de proyectos</li>
+              <li>6.3. Protección de retrato y Política sobre Usos Prohibidos</li>
+            </ul>
+          </li>
+          <li><strong>Diez Ejemplos Prácticos Paso a Paso</strong></li>
+          <li><strong>Buenas Prácticas de Producción y Redacción de Prompts</strong></li>
+          <li><strong>Solución de Problemas Comunes (Troubleshooting)</strong></li>
+          <li><strong>Diez Proyectos Integradores Autónomos</strong></li>
+          <li><strong>Glosario Técnico para Principiantes</strong></li>
+          <li><strong>Banco de 33 Preguntas y Respuestas (Básico, Avanzado y PRO)</strong></li>
+          <li><strong>Recopilatorio Completo de Prompts del Tutorial</strong></li>
+          <li><strong>Fuentes Fiables y Documentación Oficial</strong></li>
+        </ol>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-next" data-go="1">Siguiente: Fundamentos →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 1: FUNDAMENTOS
+         ========================================================= -->
+    <section class="tab-section" data-t="Fundamentos, Requisitos y Primeros Pasos">
+      <div class="card">
+        <h2 class="section-heading">1. Fundamentos, Requisitos y Primeros Pasos</h2>
+        <p>Antes de pulsar cualquier botón, es fundamental comprender qué es exactamente esta plataforma y qué necesitas tener preparado en tu ordenador o dispositivo móvil para trabajar sin interrupciones.</p>
+
+        <h3>1.1. Qué es Google Flow y qué modelos de inteligencia artificial utiliza</h3>
+        <p><strong>Google Flow</strong> es un estudio creativo de inteligencia artificial desarrollado por Google (a través de Google Labs y Google DeepMind) diseñado específicamente para crear imágenes cinematográficas, fotografías de producto, anuncios publicitarios, clips de vídeo y escenas completas con coherencia visual.</p>
+        <p>A diferencia de otras herramientas que solo generan imágenes sueltas, Google Flow unifica varios modelos avanzados en un mismo espacio de trabajo:</p>
+        <ul>
+          <li><strong>Familia Nano Banana (Imágenes):</strong>
+            <ul>
+              <li><strong>Nano Banana Pro:</strong> Es el modelo predeterminado en la ventana estándar de imágenes. Está diseñado para diseños complejos, detalles de alta precisión y control profesional, incluyendo la integración de texto legible dentro de anuncios.</li>
+              <li><strong>Nano Banana 2.1 y Nano Banana 2 Lite:</strong> Modelos rápidos orientados a alto volumen diario de generación de imágenes.</li>
+              <li><strong>Nano Banana 3:</strong> Modelo de nueva generación con fotorrealismo avanzado, generación nativa en 1K y 2K, soporte para hasta 14 imágenes de referencia, edición interactiva, salida vectorial en SVG y separación automática de una imagen en capas transparentes.</li>
+            </ul>
+          </li>
+          <li><strong>Familia Omni Flash y Veo (Vídeos):</strong>
+            <ul>
+              <li><strong>Omni Flash (incluyendo Omni Flash 1.2):</strong> Combina la inteligencia multimodal de Gemini con modelos de medios generativos para crear y editar vídeos a partir de texto, imágenes o clips previos, preservando la identidad de personajes y objetos.</li>
+              <li><strong>Veo (incluyendo Veo 3.1 Lite):</strong> Modelo cinematográfico de generación de vídeo con física realista y audio sincronizado.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>1.2. Requisitos técnicos, de cuenta y disponibilidad geográfica</h3>
+        <p>Para utilizar Google Flow sin errores técnicos debes cumplir cuatro requisitos oficiales:</p>
+        <ol>
+          <li><strong>Cuenta de Google (Gmail):</strong> Necesitas una cuenta personal de Google o una cuenta de Google Workspace compatible (como Business Starter/Standard/Plus, Enterprise Starter/Standard/Plus, Education Standard/Plus o Google AI Pro for Education).</li>
+          <li><strong>Verificación de edad:</strong> Debes ser mayor de <strong>18 años</strong> y tener la edad verificada en tu cuenta de Google.</li>
+          <li><strong>Ubicación compatible:</strong> Residir en uno de los más de 140 países y territorios donde Google Flow está habilitado (incluye España, México, Argentina, Colombia, Chile, Perú y la mayoría de países de América Latina y Europa).</li>
+          <li><strong>Navegador o aplicación compatible:</strong>
+            <ul>
+              <li><strong>En ordenador (recomendado):</strong> Un navegador basado en Chromium, como <strong>Google Chrome</strong> o <strong>Microsoft Edge</strong>. La versión de escritorio es la más completa, ya que funciones avanzadas como el Creador de Escenas, los controles de cámara, la edición por lotes y las Herramientas personalizadas solo están disponibles en ordenador.</li>
+              <li><strong>En móvil o tablet:</strong> Puedes descargar la aplicación oficial de Google Flow para Android o iOS (iPhone/iPad) para crear contenido sobre la marcha.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h3>1.3. Acceso inicial, interfaz principal y organización por proyectos</h3>
+        <p>Sigue estos pasos exactos para entrar por primera vez y preparar tu área de trabajo:</p>
+        <ol>
+          <li>Abre Google Chrome o Microsoft Edge en tu ordenador.</li>
+          <li>Haz clic en la barra de direcciones superior, escribe <code>flow.google.com</code> y pulsa la tecla <strong>Intro (Enter)</strong>. (También puedes buscar «Google Flow» en Google y acceder al enlace oficial).</li>
+          <li>Si aún no has iniciado sesión, haz clic en el botón de acceso en la esquina superior derecha e inicia sesión con tu cuenta de <strong>Gmail</strong>.</li>
+          <li>Una vez dentro de la página de inicio, verás tus proyectos anteriores (si los hubiera) y un botón principal llamado <strong>Proyecto nuevo</strong>. Haz clic en <strong>Proyecto nuevo</strong> para abrir el panel principal de creación.</li>
+          <li><strong>Nombra tu proyecto inmediatamente:</strong> En la parte superior izquierda verás un nombre genérico para el proyecto. Haz clic sobre él, borra el texto actual, escribe un nombre descriptivo (por ejemplo, <code>Proyecto Ejemplo</code> o <code>Campaña Reloj Deportivo</code>) y confirma haciendo clic en el icono de verificación (check) o pulsando Intro. Nombrar cada proyecto desde el principio te permitirá encontrarlo fácilmente en la página de inicio cuando regreses días después.</li>
+          <li><strong>Reconoce las zonas de la interfaz:</strong>
+            <ul>
+              <li><strong>Área central («Todos los elementos»):</strong> Es la galería donde aparecerán todas las imágenes y los vídeos que generes dentro de ese proyecto, permitiéndote revisar cada intento y versión.</li>
+              <li><strong>Barra inferior de instrucciones (ventana de peticiones):</strong> Es la caja de texto donde escribirás tus <em>prompts</em> (instrucciones), adjuntarás imágenes mediante el botón <code>+</code>, elegirás el modo (<strong>Imagen</strong> o <strong>Vídeo</strong>), el modelo (por ejemplo, <strong>Nano Banana Pro</strong> u <strong>Omni Flash</strong>), el formato (relación de aspecto) y la cantidad de intentos.</li>
+              <li><strong>Panel lateral o superior de cuenta:</strong> Al hacer clic en tu foto de perfil o inicial en la esquina superior derecha, podrás consultar en todo momento cuántos créditos o puntos te quedan disponibles.</li>
+            </ul>
+          </li>
+        </ol>
+        <div class="callout">
+          <strong>Nota sobre la vista de pantalla:</strong> Si en algún momento aparece un panel flotante en la parte derecha que no necesitas, puedes cerrarlo o alternar la vista haciendo clic en su icono correspondiente para mantener despejado el lienzo central de «Todos los elementos».
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Lista de Comprobación Rápida (Primer Acceso)</h3>
+        <label class="check-item"><input type="checkbox" data-check="f1" /><span>Cuenta de Gmail personal o Google Workspace compatible (+18 años verificada).</span></label>
+        <label class="check-item"><input type="checkbox" data-check="f2" /><span>Navegador Google Chrome o Microsoft Edge abierto en <code>flow.google.com</code>.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="f3" /><span>Primer proyecto creado y renombrado desde la esquina superior izquierda.</span></label>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="0">← Anterior: INICIO</button>
+        <button class="nav-step-btn nav-next" data-go="2">Siguiente: Créditos y Planes →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 2: CRÉDITOS Y PLANES
+         ========================================================= -->
+    <section class="tab-section" data-t="Sistema de Créditos, Planes y Límites">
+      <div class="card">
+        <h2 class="section-heading">2. Sistema de Créditos, Planes de Suscripción y Límites de Uso</h2>
+        <p>Uno de los aspectos que más dudas genera al empezar es qué es gratis, qué consume saldo y cómo evitar quedarse bloqueado a mitad de un trabajo.</p>
+
+        <h3>2.1. Diferencia entre generación de imágenes (0 créditos) y generación de vídeos</h3>
+        <p>Google Flow distingue claramente entre crear imágenes y crear vídeos:</p>
+        <ul>
+          <li><strong>Imágenes (0 créditos):</strong> La generación y el aumento de resolución de imágenes en Google Flow <strong>no consumen tus créditos diarios ni mensuales</strong>. En la propia barra inferior verás el aviso informativo: <em>«La generación de imágenes usará cero créditos»</em>. Sin embargo, para evitar abusos en los servidores, cada modelo de imagen tiene un <strong>límite diario por modelo</strong> que se restablece automáticamente cada <strong>24 horas</strong> a partir de tu primera generación con ese modelo. Si una imagen falla o es bloqueada por un filtro de seguridad, no se descuenta de tu cupo.</li>
+          <li><strong>Vídeos (consumo de créditos/puntos):</strong> Generar o editar vídeos sí consume créditos (denominados «puntos» o «créditos de IA» según la región).
+            <ul>
+              <li><strong>Renovación diaria gratuita:</strong> Toda cuenta recibe <strong>50 créditos diarios</strong> que se recargan cada día.</li>
+              <li><strong>Costo por intento:</strong> El consumo depende del modelo, la duración del clip y el número de versiones simultáneas que solicites. Por ejemplo, al generar <strong>1 sola versión</strong> de un vídeo de <strong>7 segundos</strong>, el sistema consume aproximadamente <strong>21 créditos</strong> (dejándote 29 disponibles de los 50 diarios). Si pides 2, 3 o 4 versiones a la vez, o aumentas la duración a 8, 9 o 10 segundos, el gasto de créditos aumenta proporcionalmente.</li>
+              <li><strong>Advertencia visual:</strong> Si configuras un pedido cuyo costo supera tu saldo disponible, aparecerá una <strong>advertencia de color naranja</strong> antes de generar, o el mensaje <em>«No tienes suficientes créditos para realizar esta acción»</em>.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>2.2. Tabla comparativa de planes: Gratuito, Google AI Plus, Pro, Ultra y Workspace</h3>
+        <p>La siguiente tabla resume las cuotas oficiales documentadas por Google según tu tipo de suscripción:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plan / Suscripción</th>
+                <th>Créditos de Vídeo (Flujo / IA)</th>
+                <th>Límite diario Nano Banana Pro</th>
+                <th>Límite diario Nano Banana 2.1 + 2 Lite</th>
+                <th>Mejora de resolución (Upscale)</th>
+                <th>Funciones exclusivas destacadas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Sin suscripción (Gratis)</strong></td>
+                <td>50 créditos al día (renovación diaria)</td>
+                <td>Hasta 20 imágenes/día</td>
+                <td>Hasta 400 imágenes/día (combinadas)</td>
+                <td>2K (hasta 200/día); 4K no disponible</td>
+                <td>Vídeo hasta 720p; herramientas predefinidas; sujeto a límite en horas pico</td>
+              </tr>
+              <tr>
+                <td><strong>Google AI Plus</strong></td>
+                <td>50/día + 200 créditos adicionales al mes</td>
+                <td>Hasta 100 imágenes/día</td>
+                <td>Hasta 1.000 imágenes/día (combinadas)</td>
+                <td>2K (hasta 200/día); 4K no disponible</td>
+                <td>Creación de Herramientas personalizadas (Flow Tools); sin bloqueo en horas pico</td>
+              </tr>
+              <tr>
+                <td><strong>Google AI Pro</strong></td>
+                <td>50/día + 1.000 créditos adicionales al mes</td>
+                <td>Hasta 100 imágenes/día</td>
+                <td>Hasta 1.000 imágenes/día (combinadas)</td>
+                <td>2K (hasta 200/día); 4K no disponible</td>
+                <td>Acceso prioritario, Flow Tools, opción de comprar créditos extra en Google One</td>
+              </tr>
+              <tr>
+                <td><strong>Google AI Ultra ($100 / $200)</strong></td>
+                <td>50/día + 10.000 ($100) o 25.000 ($200) al mes</td>
+                <td>Hasta 500 imágenes/día</td>
+                <td>Hasta 1.000 imágenes/día (combinadas)</td>
+                <td>2K (hasta 200/día) y 4K (hasta 200/día)</td>
+                <td>Máxima prioridad, generación de vídeo en <strong>1080p</strong>, controles avanzados y acceso anticipado</td>
+              </tr>
+              <tr>
+                <td><strong>Google Workspace (apto)</strong></td>
+                <td>50 créditos al día sin coste adicional</td>
+                <td>Según configuración de Workspace</td>
+                <td>Según configuración de Workspace</td>
+                <td>2K</td>
+                <td>Integrado en cuentas Business, Enterprise y Education compatibles</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2.3. Restricciones en horas pico y gestión responsable de cuentas</h3>
+        <ul>
+          <li><strong>Límite en horas de mayor actividad (14:00 a 17:00 UTC):</strong> Según la documentación oficial de Google, los usuarios <strong>sin suscripción</strong> pueden experimentar bloqueos temporales para generar vídeos durante las horas pico (aproximadamente de 14:00 a 17:00 UTC). Durante esa franja horaria, podrás seguir generando imágenes con normalidad y utilizando el Agente de Google Flow.</li>
+          <li><strong>Estrategia multicuenta vs. flujo óptimo:</strong> En el tutorial en vídeo se menciona como recurso práctico que, si agotas los 50 créditos diarios de una cuenta gratuita y necesitas terminar un vídeo con urgencia, puedes iniciar sesión con otra cuenta de Gmail (que dispondrá de sus propios 50 créditos diarios), descargar tus imágenes previas e importarlas en el nuevo proyecto. No obstante, para proyectos profesionales continuos, lo más recomendable es optimizar los intentos (pedir <strong>x1</strong> en vídeo en lugar de <strong>x4</strong>) o utilizar un plan Google AI Pro/Ultra para evitar fragmentar el historial de tus proyectos entre distintas cuentas.</li>
+        </ul>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="1">← Anterior: Fundamentos</button>
+        <button class="nav-step-btn nav-next" data-go="3">Siguiente: Imágenes IA →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 3: IMÁGENES IA
+         ========================================================= -->
+    <section class="tab-section" data-t="Creación de Imágenes Publicitarias">
+      <div class="card">
+        <h2 class="section-heading">3. Creación de Imágenes Publicitarias y Cinematográficas desde Cero</h2>
+        <p>En esta sección aprenderás a dominar la pestaña <strong>Imagen</strong> para producir desde escenas fotorrealistas de naturaleza hasta fotografías de catálogo comercial y anuncios listos para redes sociales.</p>
+
+        <h3>3.1. Configuración del panel de imagen: modelos, relación de aspecto y número de versiones</h3>
+        <p>Antes de escribir tu primera instrucción, configura siempre los cuatro controles de la barra inferior:</p>
+        <ol>
+          <li><strong>Selector de modo:</strong> Haz clic en el selector junto al nombre del modelo y asegúrate de que está marcada la opción <strong>Imagen</strong> (no Vídeo).</li>
+          <li><strong>Modelo de IA:</strong> Selecciona <strong>Nano Banana Pro</strong> si buscas máxima precisión en texturas, iluminación de estudio o texto legible en anuncios. Si necesitas generar muchas pruebas rápidas de concepto, puedes alternar a <strong>Nano Banana 2.1</strong> o <strong>Nano Banana 3</strong> (si está habilitado en tu cuenta).</li>
+          <li><strong>Relación de aspecto (tamaño y orientación):</strong> Elige el formato según dónde vayas a publicar el resultado:
+            <ul>
+              <li><strong>Horizontal (16:9):</strong> Ideal para miniaturas de YouTube, banners web o escenas cinematográficas panorámicas.</li>
+              <li><strong>Vertical / Historia (9:16):</strong> Obligatorio para Instagram Stories, Reels, TikTok y YouTube Shorts.</li>
+              <li><strong>Vertical retrato (3:4) o Cuadrado (1:1):</strong> Muy utilizado en publicaciones del feed de Instagram, catálogos de comercio electrónico y tarjetas de producto.</li>
+            </ul>
+          </li>
+          <li><strong>Cantidad de versiones (<code>x1</code>, <code>x2</code>, <code>x3</code>, <code>x4</code>):</strong> Indica cuántas variantes distintas quieres que genere la IA a partir de un mismo <em>prompt</em>. Como la creación de imágenes cuesta <strong>0 créditos</strong>, es una excelente práctica usar <strong><code>x3</code> o <code>x4</code></strong> para poder comparar encuadres y elegir el mejor resultado en una sola tanda.</li>
+        </ol>
+
+        <h3>3.2. Generación de imagen por texto (Text-to-Image) sin referencias</h3>
+        <p>Cuando partes de una idea pura (sin foto previa), el secreto de la calidad reside en el <strong>nivel de detalle descriptivo</strong>. Un buen <em>prompt</em> debe especificar: <strong>sujeto principal + entorno + encuadre/lente + iluminación + estilo visual + restricciones negativas</strong> (qué evitar).</p>
+        <p><strong>Procedimiento paso a paso:</strong></p>
+        <ol>
+          <li>Configura <strong>Imagen</strong>, modelo <strong>Nano Banana Pro</strong>, formato <strong>3:4</strong> (o <strong>16:9</strong> según tu objetivo) y cantidad <strong>x3</strong>.</li>
+          <li>Copia o redacta tu descripción detallada en el cuadro de texto (por ejemplo, el prompt de la guacamaya roja en la Amazonía peruana de la pestaña 10 Casos Prácticos o PROMPTS).</li>
+          <li>No adjuntes ninguna imagen. Haz clic en el botón <strong>Enviar / Generar</strong> (icono de flecha).</li>
+          <li>Espera unos segundos mientras Google Flow procesa las tres variantes.</li>
+          <li>Haz clic sobre cada una de las tres imágenes generadas en «Todos los elementos» para inspeccionarlas en grande y comparar detalles como el enfoque del ojo, la luz y los colores.</li>
+        </ol>
+
+        <h3>3.3. Uso de imágenes de referencia (Ingredientes) para fotografía de catálogo</h3>
+        <p>Si tienes un negocio o vendes un producto físico, no quieres que la IA invente un producto parecido: quieres que muestre <strong>exactamente tu producto</strong> en un entorno profesional. Para eso sirven los <strong>Ingredientes</strong> (imágenes de referencia).</p>
+        <p><strong>Procedimiento paso a paso:</strong></p>
+        <ol>
+          <li>Toma una fotografía nítida de tu producto con el teléfono móvil (con buena luz natural, sin que el objeto quede cortado).</li>
+          <li>En Google Flow, dentro del modo <strong>Imagen</strong>, haz clic en el botón <code>+</code> ubicado en la barra inferior de instrucciones.</li>
+          <li>Selecciona <strong>Subir contenido</strong> y busca la fotografía en tu ordenador o teléfono. Pulsa <strong>Abrir</strong>.</li>
+          <li><strong>Paso crítico (no lo omitas):</strong> Una vez que la foto aparezca cargada en tu galería de elementos subidos, <strong>haz clic sobre ella para seleccionarla</strong> y pulsa <strong>Agregar a la instrucción</strong>. Verifica que la miniatura de tu foto aparece visible dentro del cuadro de texto del <em>prompt</em> antes de enviar; de lo contrario, la IA la ignorará.</li>
+          <li>Escribe un <em>prompt</em> que indique explícitamente qué debe conservar de la foto original (forma, color, botones, proporciones, pantalla apagada) y qué debe cambiar (el soporte, como una piedra volcánica gris, el fondo de estudio y la iluminación lateral).</li>
+          <li>Pulsa <strong>Enviar</strong> y revisa las versiones generadas.</li>
+        </ol>
+
+        <h3>3.4. Integración de tipografía y diseño de anuncios verticales (9:16)</h3>
+        <p>Nano Banana Pro permite insertar texto nítido directamente sobre la imagen publicitaria sin necesidad de pasar primero por un editor externo, siempre que indiques las frases entre comillas o ángulos (<code>«...»</code>), su ubicación exacta y el espacio de seguridad para móviles.</p>
+        <p><strong>Reglas clave para anuncios con texto:</strong></p>
+        <ul>
+          <li>Selecciona siempre el formato vertical <strong>9:16</strong> si el anuncio va destinado a Stories, Reels o estados de WhatsApp.</li>
+          <li>Indica qué texto va en la parte superior y qué texto va al pie (por ejemplo: <em>«LISTO PARA TU PRÓXIMA CARRERA?»</em> arriba y <em>«Pide el tuyo por WhatsApp»</em> abajo).</li>
+          <li>Solicita <strong>márgenes amplios</strong> para evitar que la interfaz de Instagram o TikTok tape las letras en la pantalla del teléfono.</li>
+          <li>Añade la instrucción <strong>«Usa solo esos dos textos»</strong> para impedir que la IA invente eslóganes adicionales o marcas de agua ficticias.</li>
+        </ul>
+
+        <h3>3.5. Edición conversacional iterativa, historial de versiones y descarga en tamaño original</h3>
+        <p>Una de las mayores ventajas de Google Flow es que <strong>no pierdes nunca tu imagen original</strong> al editar: cada cambio crea una nueva versión en tu historial.</p>
+        <p><strong>Cómo refinar una imagen paso a paso:</strong></p>
+        <ol>
+          <li>Selecciona la versión que más te gustó de tu tanda anterior.</li>
+          <li>En el cuadro de instrucción asociado a esa imagen (o respondiendo sobre ella), escribe en lenguaje natural exactamente qué deseas modificar:
+            <ul>
+              <li>Para añadir elementos: <em>«Me gustaría que en el fondo se puedan ver loros volando»</em>.</li>
+              <li>Para cambiar todo el escenario: <em>«Mira, no me gusta el fondo, coloca el producto en otro lado»</em>.</li>
+              <li>Para corregir fallos o mejorar legibilidad: <em>«Elimina el símbolo»</em> o <em>«Al texto de Pide el tuyo por WhatsApp agrégale una sombra oscura para que resalte más»</em>.</li>
+            </ul>
+          </li>
+          <li>Pulsa <strong>Enviar</strong> y comprueba el resultado. Puedes repetir este ciclo tantas veces como necesites.</li>
+          <li><strong>Cómo descargar con máxima calidad:</strong> Sitúa el cursor sobre la imagen definitiva (o ábrela en grande), haz clic en el icono de <strong>Descargar</strong> en la parte superior y selecciona <strong>Tamaño original</strong> (o mejora a 2K si deseas mayor resolución).</li>
+        </ol>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="2">← Anterior: Créditos y Planes</button>
+        <button class="nav-step-btn nav-next" data-go="4">Siguiente: Vídeos y Escenas →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 4: VÍDEOS Y ESCENAS
+         ========================================================= -->
+    <section class="tab-section" data-t="Creación y Edición de Vídeos">
+      <div class="card">
+        <h2 class="section-heading">4. Creación y Edición de Vídeos con Inteligencia Artificial</h2>
+        <p>Una vez que dominas las imágenes, puedes darles vida o crear escenas cinematográficas completas desde cero. Recuerda que <strong>cada generación de vídeo consume créditos</strong>, por lo que conviene planificar cada paso antes de pulsar Generar.</p>
+
+        <h3>4.1. Configuración del panel de vídeo: modelos, resolución (720p/1080p), duración e intentos</h3>
+        <ol>
+          <li>En la barra inferior, haz clic en el selector de modo y cambia de <strong>Imagen</strong> a <strong>Vídeo</strong>.</li>
+          <li>Selecciona el método de entrada justo debajo o al lado del cuadro de texto: <strong>Fotogramas</strong> o <strong>Ingredientes</strong> (veremos la diferencia exacta en los apartados 4.2 y 4.3).</li>
+          <li>Elige el formato: <strong>Vertical (9:16)</strong> para redes sociales o <strong>Horizontal (16:9)</strong> para YouTube y presentaciones.</li>
+          <li>Selecciona el modelo (<strong>Omni Flash</strong> o <strong>Veo 3.1</strong>).</li>
+          <li>Configura la resolución: en la versión gratuita la calidad máxima es <strong>720p</strong> (los suscriptores de Google AI Ultra acceden a <strong>1080p</strong>).</li>
+          <li>Ajusta la duración del clip (por ejemplo, <strong>7 segundos</strong>, <strong>8 segundos</strong>, <strong>9 segundos</strong> o <strong>10 segundos</strong>). Ten en cuenta que a mayor duración, mayor consumo de créditos.</li>
+          <li>Configura la cantidad de intentos en <strong><code>x1</code></strong> si estás en el plan gratuito (para gastar ~21 créditos por clip y conservar saldo para posibles ajustes), o en <strong><code>x2</code></strong> si tienes créditos suficientes y quieres comparar dos tomas.</li>
+        </ol>
+
+        <h3>4.2. Modo Fotogramas: animación a partir de fotograma inicial y final</h3>
+        <p>El modo <strong>Fotogramas</strong> sirve para <strong>animar una imagen estática exacta</strong> como punto de partida (fotograma inicial) y, opcionalmente, definir otra imagen como punto de llegada (fotograma final).</p>
+        <p><strong>Cuándo usarlo:</strong> Cuando ya generaste o tienes una imagen perfecta (como la guacamaya en la rama o el reloj sobre la piedra volcánica) y quieres que el vídeo empiece exactamente con ese mismo encuadre.</p>
+        <p><strong>Procedimiento:</strong></p>
+        <ol>
+          <li>Activa <strong>Vídeo → Fotogramas</strong>.</li>
+          <li>Haz clic en el espacio de <strong>Fotograma inicial</strong> (o botón <code>+</code>), selecciona la imagen desde tu proyecto o súbela y pulsa <strong>Agregar a la instrucción</strong>.</li>
+          <li>Si deseas controlar con precisión cómo termina la toma, puedes adjuntar también un <strong>Fotograma final</strong>; si no, basta con describir el movimiento y el final en el <em>prompt</em> (por ejemplo: <em>«Termina justo antes de que deje la rama»</em>).</li>
+          <li>Escribe qué parte debe moverse (el ave parpadea, gira la cabeza, caen gotas, la cámara retrocede suavemente) y qué parte debe permanecer quieta (<em>«Mantén el reloj inmóvil, la pantalla apagada y el fondo gris oscuro»</em>).</li>
+          <li>Pulsa <strong>Enviar</strong> y previsualiza el vídeo en pantalla completa.</li>
+        </ol>
+
+        <h3>4.3. Modo Ingredientes: coherencia de producto o personaje en movimiento</h3>
+        <p>El modo <strong>Ingredientes</strong> funciona de forma distinta a Fotogramas: en lugar de obligar al vídeo a empezar congelado en esa foto, le dice a la IA: <em>«Usa este objeto o personaje como referencia visual obligatoria y créale una escena nueva en movimiento donde interactúe con un entorno»</em>.</p>
+        <p><strong>Cuándo usarlo:</strong> Cuando tienes una foto casera de un producto (como el reloj deportivo) y quieres que aparezca puesto en la muñeca de una corredora que ajusta la correa y sale a correr por un sendero, todo en un entorno nuevo.</p>
+        <p><strong>Procedimiento:</strong></p>
+        <ol>
+          <li>Activa <strong>Vídeo → Ingredientes</strong>.</li>
+          <li>Elige formato vertical <strong>9:16</strong>.</li>
+          <li>Adjunta la imagen de referencia del producto mediante <code>+</code> → <strong>Agregar a la instrucción</strong>.</li>
+          <li>Redacta el <em>prompt</em> describiendo la acción continua, la posición de la cámara (primer plano que acompaña el movimiento del brazo), la iluminación y los detalles físicos del ingrediente que nunca deben cambiar.</li>
+          <li>Pulsa <strong>Generar</strong>.</li>
+        </ol>
+
+        <h3>4.4. Sonido integrado, edición de clips y uso del Creador de Escenas (Scenebuilder)</h3>
+        <ul>
+          <li><strong>Audio automático:</strong> Google Flow genera vídeos con <strong>sonido ambiental o música integrada</strong> acorde a la escena. Sube el volumen al previsualizar en pantalla completa para evaluar si el audio acompaña bien la toma.</li>
+          <li><strong>Edición directa del clip:</strong> Si algo no te convence (por ejemplo, la música no encaja, el inicio es demasiado lento o un brazo cambia de posición de forma antinatural), puedes pedir cambios sobre el clip generado: solicitar otro estilo musical, pedir que recorte la parte inicial donde el sujeto está inmóvil, o dividir el <em>prompt</em> en dos escenas diferenciadas.</li>
+          <li><strong>Guardar fotograma:</strong> En la versión de ordenador, puedes pausar cualquier vídeo generado, pasar el cursor sobre ese instante y hacer clic en <strong>Guardar fotograma</strong> para reutilizar ese cuadro exacto como ingrediente o fotograma inicial de una nueva toma continua.</li>
+          <li><strong>Creador de Escenas (Scenebuilder — solo ordenador):</strong> Permite construir historias o anuncios largos uniendo varios clips de 7–10 segundos:
+            <ol>
+              <li>En un proyecto existente, pasa el cursor sobre un vídeo generado, haz clic en <strong>Más</strong> y selecciona <strong>Añadir a la escena</strong>.</li>
+              <li>Repite el proceso con el resto de clips que forman tu historia.</li>
+              <li>Dentro del Creador de Escenas, <strong>arrastra los clips</strong> para reordenarlos.</li>
+              <li>Utiliza los <strong>controladores laterales</strong> de cada clip para recortar el principio y el final y lograr transiciones fluidas.</li>
+              <li>Previsualiza la secuencia completa y descárgala como una sola pieza.</li>
+            </ol>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="3">← Anterior: Imágenes IA</button>
+        <button class="nav-step-btn nav-next" data-go="5">Siguiente: Nivel Profesional →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 5: NIVEL PROFESIONAL
+         ========================================================= -->
+    <section class="tab-section" data-t="Nivel Avanzado y Profesional">
+      <div class="card">
+        <h2 class="section-heading">5. Nivel Avanzado y Profesional: Agente, Capas, Herramientas, Avatares e Integraciones</h2>
+        <p>Una vez dominados los flujos básicos de imagen y vídeo, Google Flow ofrece capacidades avanzadas orientadas a productividad profesional, diseño gráfico modular y automatización.</p>
+
+        <h3>5.1. El Agente de Google Flow y la generación de variantes por lotes</h3>
+        <p>En la ventana de peticiones de Google Flow puedes activar el interruptor <strong>Agente</strong>. A diferencia de la ventana estándar, donde tú seleccionas manualmente el modelo y los parámetros, el <strong>Agente de Google Flow</strong> interpreta peticiones complejas en lenguaje natural y dirige automáticamente tu solicitud al modelo más adecuado.</p>
+        <ul>
+          <li><strong>Generación por lotes:</strong> Puedes pedirle múltiples variaciones en una sola instrucción, por ejemplo: <em>«Crea 20 variantes de esta imagen con diferentes luces»</em>.</li>
+          <li><strong>Iteración conversacional:</strong> Puedes arrastrar varias imágenes de tu proyecto a la ventana del Agente y pedirle que combine estilos, pruebe encuadres alternativos o planifique una secuencia de planos antes de gastar créditos de vídeo.</li>
+          <li><strong>Costo:</strong> Consultar al Agente no consume puntos de Google Flow; solo se aplican los límites o créditos cuando se genera contenido multimedia.</li>
+        </ul>
+
+        <h3>5.2. Nano Banana 3: extracción en capas PNG transparentes y gráficos vectoriales</h3>
+        <p>Si trabajas en diseño gráfico o publicidad, <strong>Nano Banana 3</strong> introduce funciones que tradicionalmente requerían programas como Photoshop o Illustrator:</p>
+        <ul>
+          <li><strong>Extracción de imágenes (capas transparentes):</strong> En ordenador, puedes seleccionar una imagen y aplicar la herramienta especializada de <strong>Extracción de imágenes</strong>, que separa automáticamente una imagen plana en <strong>hasta 6 capas <code>.png</code> con fondo transparente</strong> (por ejemplo: el fondo, el producto principal y los textos por separado). Puedes descargar cada capa individualmente o reorganizarlas dentro de la herramienta para montar animaciones en editores externos como CapCut o Canva.</li>
+          <li><strong>Gráficos vectoriales (SVG) y texto editable:</strong> Nano Banana 3 permite solicitar salidas en formato <strong>SVG</strong> (gráficos vectoriales escalables sin pérdida de calidad) y corregir erratas o cambiar titulares directamente dentro de la imagen manteniendo la tipografía y la composición original.</li>
+          <li><strong>Control de marca y hasta 14 referencias:</strong> Permite especificar códigos de color hexadecimales exactos en el <em>prompt</em> y combinar hasta 14 imágenes de referencia simultáneamente para mantener la coherencia visual de toda una campaña.</li>
+        </ul>
+
+        <h3>5.3. Herramientas personalizadas (Flow Tools) y flujos automatizables</h3>
+        <p>Disponible en la versión web para ordenador, el apartado <strong>Herramientas</strong> (situado en el menú izquierdo) permite usar miniaplicaciones creativas sin necesidad de saber programar:</p>
+        <ul>
+          <li><strong>Herramientas predefinidas (gratuitas):</strong> Cualquier usuario puede explorar y usar herramientas creadas por Google o por artistas visuales (como utilidades para mantener la coherencia de personajes, aplicar estéticas digitales retro o simular refracciones de luz).</li>
+          <li><strong>Crear herramientas personalizadas (requiere Google AI Plus, Pro o Ultra):</strong>
+            <ol>
+              <li>Abre un proyecto y haz clic en <strong>Herramientas → Crear herramienta</strong> en el panel izquierdo.</li>
+              <li>Describe en lenguaje natural la miniaplicación que necesitas (por ejemplo: <em>«Crea una aplicación de filtros de imágenes con un control deslizante para la escala de grises y el cambio de tono»</em>).</li>
+              <li>Haz clic en <strong>Generar</strong>. Google Flow escribirá el código y construirá la interfaz interactiva por ti.</li>
+              <li>Revisa la interfaz y haz clic en <strong>Guardar</strong>. Todo el contenido que generes con esa herramienta se guardará automáticamente en el proyecto abierto. (Ten en cuenta que generar multimedia desde una herramienta sí consume puntos si así lo indica el banner de advertencia).</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>5.4. Creación y uso de Avatares (<code>@me</code>) y restricciones por región</h3>
+        <p>La aplicación móvil de Google Flow (Android e iOS) permite crear un <strong>Avatar personal</strong> que reproduce con alta fidelidad tu apariencia visual y tu voz para integrarte en tus propios vídeos:</p>
+        <ol>
+          <li>Abre la app móvil de Google Flow, toca tu foto de perfil o inicial y selecciona <strong>Crear avatar</strong>.</li>
+          <li>Acepta los términos y sigue la verificación guiada en pantalla: recita una breve secuencia de audio para verificar tu voz y captura los ángulos de tu rostro.</li>
+          <li>Una vez verificada tu identidad, abre cualquier proyecto y escribe <strong><code>@me</code></strong> en el cuadro de instrucción junto con la descripción de la escena en la que quieres aparecer.</li>
+          <li><strong>Restricción geográfica importante:</strong> Por motivos normativos, la función de Avatar <strong>no está disponible en el Espacio Económico Europeo (EEE), Reino Unido ni Suiza</strong>. Además, por seguridad, los datos de tu avatar no pueden compartirse mediante enlaces públicos ni a través de Herramientas de Flow.</li>
+        </ol>
+
+        <h3>5.5. Integraciones externas y flujo profesional (ChatGPT/Gemini, Canva, Meta Ads, YouTube)</h3>
+        <p>Para llevar tus creaciones de Google Flow a un entorno comercial real, el flujo de trabajo profesional se integra con herramientas externas del siguiente modo:</p>
+        <ul>
+          <li><strong>Adaptación rápida de prompts con ChatGPT o Gemini:</strong> Toma cualquiera de los <em>prompts</em> maestros de este tutorial, pégalo en ChatGPT o Gemini y escribe: <em>«Adáptame este prompt para este producto que yo vendo: [describe tu producto]»</em>. En segundos obtendrás un <em>prompt</em> adaptado listo para pegar en Google Flow.</li>
+          <li><strong>Postproducción en Canva o editores de vídeo:</strong> Descarga tus imágenes en tamaño original (o en capas PNG transparentes) y tus clips en 720p/1080p para añadir logotipos reales de tu marca, precios actualizados o subtítulos dinámicos antes de publicar en Instagram, TikTok o Facebook.</li>
+          <li><strong>Publicación directa en YouTube (app móvil):</strong> Desde la app de Google Flow, abre un vídeo generado, toca <strong>Más → Compartir en YouTube</strong> y sigue los pasos en pantalla (requiere tener un canal asociado, la app de YouTube instalada y cumplir las Normas de la Comunidad). Flow prepara automáticamente el formato y la máxima resolución disponible para el modelo usado.</li>
+          <li><strong>Campañas en Meta Ads y WhatsApp Business:</strong> Los anuncios verticales (9:16) con llamadas a la acción claras (como <em>«Pide el tuyo por WhatsApp»</em>) se exportan directamente para campañas de mensajes en Meta Ads dirigidas a WhatsApp.</li>
+        </ul>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="4">← Anterior: Vídeos y Escenas</button>
+        <button class="nav-step-btn nav-next" data-go="6">Siguiente: Seguridad y Privacidad →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 6: SEGURIDAD Y PRIVACIDAD
+         ========================================================= -->
+    <section class="tab-section" data-t="Seguridad, Privacidad y Cumplimiento">
+      <div class="card">
+        <h2 class="section-heading">6. Seguridad, Privacidad, Propiedad y Cumplimiento</h2>
+        <p>Trabajar con inteligencia artificial generativa exige conocer qué ocurre con tus archivos, cómo se identifica el contenido generado y cómo proteger tu imagen personal.</p>
+
+        <h3>6.1. Marca de agua invisible SynthID y transparencia de IA</h3>
+        <p>Todos los vídeos e imágenes generados en Google Flow incorporan <strong>SynthID</strong>, una marca de agua digital imperceptible al ojo humano (y en algunos casos también una marca visible) que identifica el contenido como generado por inteligencia artificial. Según las políticas oficiales de Google, esta marca de agua no debe manipularse ni eliminarse, ya que garantiza la trazabilidad y la transparencia en plataformas digitales.</p>
+
+        <h3>6.2. Privacidad de datos, control de mejora del producto y eliminación de proyectos</h3>
+        <ul>
+          <li><strong>Uso de tus datos:</strong> Cuando está activada la opción <strong>«Ayuda a mejorar Google Flow»</strong>, Google puede utilizar tus interacciones, archivos subidos, resultados generados y comentarios para mejorar sus modelos y la seguridad del servicio (con posibilidad de revisión humana). Por ello, <strong>nunca subas ni escribas información confidencial, datos personales sensibles o secretos comerciales</strong>.</li>
+          <li><strong>Cómo desactivar la mejora de productos:</strong> Ve a la interfaz web (<code>labs.google/fx/flow</code> o <code>flow.google.com</code>), haz clic en <strong>Más</strong> en la parte superior y desactiva <strong>Ayudar a mejorar Google Flow</strong>.</li>
+          <li><strong>Cómo eliminar proyectos o archivos individuales:</strong> Sitúa el cursor sobre el proyecto o resultado que quieras borrar y selecciona <strong>Eliminar</strong>. Ten en cuenta que si compartiste públicamente una imagen o vídeo mediante enlace, la única forma de revocar ese acceso compartido es <strong>eliminar la creación original</strong> en Flow.</li>
+        </ul>
+
+        <h3>6.3. Protección de retrato y Política sobre Usos Prohibidos</h3>
+        <ul>
+          <li><strong>Filtros de seguridad:</strong> Google Flow bloquea automáticamente peticiones que infrinjan la Política sobre Usos Prohibidos de la IA Generativa (como suplantación maliciosa o contenido que vulnere las normas de seguridad). Cuando ocurre un bloqueo, la generación no se completa y no descuenta tu cuota diaria de imágenes.</li>
+          <li><strong>Denunciar uso no consentido de tu retrato:</strong> Si descubres que otra persona ha generado o alterado tu rostro mediante herramientas de IA generativa de Google sin tu permiso, puedes presentar una reclamación oficial desde tu cuenta personal de Google (para mayores de 18 años en territorios con verificación por selfie).</li>
+        </ul>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="5">← Anterior: Nivel Profesional</button>
+        <button class="nav-step-btn nav-next" data-go="7">Siguiente: 10 Casos Prácticos →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 7: 10 CASOS PRÁCTICOS
+         ========================================================= -->
+    <section class="tab-section" data-t="10 Casos Prácticos Paso a Paso">
+      <div class="card">
+        <h2 class="section-heading">7. Diez Ejemplos Prácticos Paso a Paso</h2>
+        <p>Los primeros seis ejemplos reproducen paso a paso las prácticas completas demostradas en el tutorial en vídeo y su documento oficial de <em>prompts</em>. Los ejemplos 7 al 10 amplían tu dominio hacia las funciones avanzadas oficiales de Google Flow.</p>
+
+        <h3>Ejemplo 1: Imagen cinematográfica desde cero (Guacamaya roja)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Comprobar el nivel de realismo que alcanza Nano Banana Pro usando solo texto, sin adjuntar imágenes.</li>
+          <li><strong>Configuración:</strong> Modo <strong>Imagen</strong> | Modelo <strong>Nano Banana Pro</strong> | Formato <strong>3:4</strong> (o <strong>16:9</strong> horizontal) | Intentos <strong>x3</strong> | Sin imagen adjunta.</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Crea o abre tu proyecto y verifica que estás en la pestaña <strong>Imagen</strong>.</li>
+              <li>Pega el Prompt 1 (pestaña PROMPTS) que describe la guacamaya roja en una rama con musgo tras la lluvia en la Amazonía peruana, especificando ángulo de tres cuartos, ojo enfocado, gotas de agua y cascada desenfocada al fondo.</li>
+              <li>Haz clic en <strong>Enviar</strong> y espera unos segundos.</li>
+              <li>Revisa las 3 versiones en «Todos los elementos», selecciona la mejor y descárgala en <strong>Tamaño original</strong>.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 2: Edición conversacional de una imagen generada (Añadir loros al fondo)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Aprender a modificar una imagen que ya generó la IA sin tener que empezar desde cero.</li>
+          <li><strong>Configuración:</strong> Sobre la mejor versión del Ejemplo 1.</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Selecciona la imagen de la guacamaya que más te gustó.</li>
+              <li>En el cuadro de instrucción escribe: <em>«Me gustaría que en el fondo se puedan ver loros volando»</em>.</li>
+              <li>Pulsa <strong>Enviar</strong>.</li>
+              <li>Observa cómo la IA conserva la guacamaya principal y el encuadre, añadiendo aves en vuelo en el fondo desenfocado. (Si deseas mayor precisión, puedes indicar la especie exacta de loro).</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 3: De foto casera de celular a fotografía de catálogo premium (Reloj deportivo)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Transformar una foto cotidiana de un producto en una imagen comercial de estudio.</li>
+          <li><strong>Configuración:</strong> Modo <strong>Imagen</strong> | Modelo <strong>Nano Banana Pro</strong> | Formato <strong>3:4</strong> o <strong>1:1</strong> | Intentos <strong>x3</strong> | <strong>Con imagen adjunta</strong>.</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Haz clic en <code>+</code> → <strong>Subir contenido</strong> y selecciona la foto casera de tu reloj (o producto).</li>
+              <li>Haz clic en la foto subida y pulsa <strong>Agregar a la instrucción</strong> para confirmar que aparece en la caja de texto.</li>
+              <li>Pega el Prompt 2 (pestaña PROMPTS), indicando que coloque el reloj sobre un bloque de piedra volcánica gris oscuro, mostrando el grosor de la caja, los dos botones laterales y la textura de la silicona bajo luz suave de estudio.</li>
+              <li>Pulsa <strong>Enviar</strong> y compara las 3 propuestas generadas.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 4: Cambio completo de escenario de producto (Iteración de fondo)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Sustituir el entorno completo cuando el primer resultado de catálogo no te convence.</li>
+          <li><strong>Configuración:</strong> Modo <strong>Imagen</strong> | Formato <strong>Vertical (9:16)</strong> | Sobre la imagen generada en el Ejemplo 3.</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Selecciona la imagen del reloj sobre piedra volcánica.</li>
+              <li>Escribe la instrucción directa: <em>«Mira, no me gusta el fondo, coloca el producto en otro lado»</em>.</li>
+              <li>Cambia el formato a vertical si lo deseas para historias y pulsa <strong>Enviar</strong>.</li>
+              <li>Verifica cómo la IA mantiene las características físicas del reloj pero reconstruye por completo el escenario.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 5: Anuncio vertical para Instagram con tipografía integrada y corrección de errores</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Diseñar un anuncio listo para publicar con titular y llamada a la acción, y corregir defectos visuales.</li>
+          <li><strong>Configuración:</strong> Modo <strong>Imagen</strong> | Modelo <strong>Nano Banana Pro</strong> | Formato <strong>9:16</strong> (vertical) | Intentos <strong>x3</strong> | <strong>Con foto del reloj adjunta</strong>.</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Adjunta nuevamente la foto del reloj mediante <code>+</code> → <strong>Agregar a la instrucción</strong>.</li>
+              <li>Pega el Prompt 3 (pestaña PROMPTS), pidiendo un primer plano del reloj en la muñeca de una corredora al amanecer, con el texto superior <em>«LISTO PARA TU PRÓXIMA CARRERA?»</em> y el texto inferior <em>«Pide el tuyo por WhatsApp»</em>.</li>
+              <li>Pulsa <strong>Enviar</strong> y revisa las 3 versiones.</li>
+              <li>Si detectas un símbolo extraño generado por error o ves que el texto inferior se pierde con el fondo, envía una instrucción correctiva: <em>«Elimina el símbolo y al texto de Pide el tuyo por WhatsApp agrégale una sombra oscura para que resalte más»</em>.</li>
+              <li>Descarga la versión corregida en <strong>Tamaño original</strong>.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 6: Animar una escena natural en Modo Fotogramas (La guacamaya despega)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Convertir la imagen estática del Ejemplo 1 en un clip de vídeo con sonido.</li>
+          <li><strong>Configuración:</strong> Modo <strong>Vídeo → Fotogramas</strong> | Modelo <strong>Omni Flash</strong> | Resolución <strong>720p</strong> | Duración <strong>7 segundos</strong> | Intentos <strong>x1</strong> (consume ~21 créditos).</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Cambia el selector principal de Imagen a <strong>Vídeo</strong> y elige <strong>Fotogramas</strong>.</li>
+              <li>Adjunta la imagen de la guacamaya del Ejemplo 1 como <strong>Fotograma inicial</strong>.</li>
+              <li>Pega el Prompt 4 (pestaña PROMPTS), describiendo cómo el ave parpadea, gira hacia la cascada, caen gotas de sus plumas y abre las alas justo antes de despegar.</li>
+              <li>Pulsa <strong>Enviar</strong> y previsualiza el vídeo resultante con el volumen activado.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 7: Vídeo de producto elegante en Modo Fotogramas (Reloj sobre piedra volcánica)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Crear un clip vertical minimalista de producto destacando detalles de diseño.</li>
+          <li><strong>Configuración:</strong> Modo <strong>Vídeo → Fotogramas</strong> | Formato <strong>Vertical (9:16)</strong> | Resolución <strong>720p</strong> | Intentos <strong>x1</strong>.</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Activa <strong>Vídeo → Fotogramas</strong> y selecciona el formato <strong>9:16</strong>.</li>
+              <li>Adjunta la imagen de catálogo del reloj (Ejemplo 3) como <strong>Fotograma inicial</strong>.</li>
+              <li>Pega el Prompt 5 (pestaña PROMPTS) para que la cámara se acerque lentamente y un reflejo suave recorra el borde de la caja negra mientras el reloj permanece inmóvil.</li>
+              <li>Pulsa <strong>Enviar</strong> y verifica el resultado en pantalla completa.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 8: Vídeo publicitario dinámico en Modo Ingredientes (Corredora en acción)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Usar la foto casera original del reloj como «Ingrediente» para generar una escena de acción completamente nueva.</li>
+          <li><strong>Configuración:</strong> Modo <strong>Vídeo → Ingredientes</strong> | Formato <strong>9:16</strong> | Resolución <strong>720p</strong> | Intentos <strong>x2</strong> (si tienes saldo suficiente; en plan gratuito usa <strong>x1</strong>).</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Activa <strong>Vídeo → Ingredientes</strong> y selecciona <strong>9:16</strong>.</li>
+              <li>Adjunta la <strong>foto casera original del reloj</strong> mediante <code>+</code> → <strong>Agregar a la instrucción</strong>.</li>
+              <li>Pega el Prompt 6 (pestaña PROMPTS), describiendo a una corredora ajustándose la correa y dando sus primeros pasos por un sendero arbolado al amanecer.</li>
+              <li>Pulsa <strong>Generar</strong>. Si generaste dos versiones, compáralas cuidadosamente para detectar posibles fallos de continuidad (como que el reloj cambie de brazo) y quédate con la toma más natural.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 9: Generación por lotes con el Agente de Flow y separación en capas (Nano Banana 3)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Producir múltiples variaciones de iluminación en segundos y extraer el producto con fondo transparente para diseño gráfico.</li>
+          <li><strong>Configuración:</strong> Ordenador | Modo <strong>Imagen</strong> | Activar <strong>Agente</strong> | Modelo <strong>Nano Banana 3</strong> (si está disponible en tu plan).</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>En la ventana de peticiones, activa el interruptor <strong>Agente</strong>.</li>
+              <li>Arrastra la foto de catálogo de tu producto a la caja de texto y escribe: <em>«Crea 6 variantes de esta imagen con diferentes luces de estudio (neón azul, luz cálida de atardecer, luz cenital dramática)»</em>.</li>
+              <li>Elige la variante ganadora y selecciona la herramienta <strong>Extracción de imágenes</strong>.</li>
+              <li>Descarga las capas <code>.png</code> transparentes generadas (fondo por un lado, producto por otro) para reutilizarlas en cualquier catálogo o presentación.</li>
+            </ol>
+          </li>
+        </ul>
+
+        <h3>Ejemplo 10: Montaje de secuencia multiparte en el Creador de Escenas (Scenebuilder)</h3>
+        <ul>
+          <li><strong>Objetivo:</strong> Unir el vídeo del Ejemplo 7 (plano detalle de catálogo) y el vídeo del Ejemplo 8 (corredora en acción) en un único anuncio de 12–14 segundos.</li>
+          <li><strong>Configuración:</strong> Ordenador | <strong>Creador de Escenas (Scenebuilder)</strong>.</li>
+          <li><strong>Pasos:</strong>
+            <ol>
+              <li>Dentro de tu proyecto, pasa el cursor sobre el vídeo del reloj en piedra volcánica, haz clic en <strong>Más → Añadir a la escena</strong>.</li>
+              <li>Haz lo mismo con el vídeo de la corredora ajustando la correa.</li>
+              <li>Arrastra los controladores laterales de cada clip para eliminar los segundos iniciales o finales que sobren (por ejemplo, si el movimiento tarda en empezar).</li>
+              <li>Reordena los clips para que primero se vea la acción y luego el plano detalle final (o viceversa), previsualiza la secuencia completa y descárgala como un solo archivo de vídeo.</li>
+            </ol>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="6">← Anterior: Seguridad y Privacidad</button>
+        <button class="nav-step-btn nav-next" data-go="8">Siguiente: Buenas Prácticas →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 8: BUENAS PRÁCTICAS
+         ========================================================= -->
+    <section class="tab-section" data-t="Buenas Prácticas de Producción y Prompts">
+      <div class="card">
+        <h2 class="section-heading">8. Buenas Prácticas de Producción y Redacción de Prompts</h2>
+        <p>Aplicar estos hábitos desde el primer día multiplicará la calidad de tus resultados y evitará que desperdicies créditos de vídeo:</p>
+        <ol>
+          <li><strong>Estructura tus prompts en 5 bloques:</strong> (1) Tipo de plano y estética (<em>«Fotografía de catálogo premium»</em>, <em>«Estética de documental»</em>), (2) Sujeto y acción exacta, (3) Entorno y fondo, (4) Iluminación y textura (<em>«luz lateral suave»</em>, <em>«rayo de sol entre neblina»</em>), y (5) Restricciones negativas (<em>«Sin texto, logotipos ni accesorios»</em>).</li>
+          <li><strong>Prototipa gratis con imágenes antes de gastar créditos en vídeo:</strong> Como las imágenes cuestan <strong>0 créditos</strong>, dedica todo el tiempo necesario a perfeccionar el encuadre, los colores y el producto en modo <strong>Imagen</strong>. Solo cuando tengas una imagen impecable, llévala a <strong>Vídeo → Fotogramas</strong> para animarla.</li>
+          <li><strong>Usa <code>x3</code> o <code>x4</code> en imágenes, pero <code>x1</code> en vídeos (en plan gratuito):</strong> En imágenes te permite elegir el mejor resultado sin gastar saldo; en vídeos evita que una sola petición consuma casi todos tus 50 créditos diarios de golpe.</li>
+          <li><strong>Idioma del prompt (español vs. inglés):</strong> Google Flow admite español perfectamente (como demuestran todos los ejemplos del tutorial). Sin embargo, la documentación oficial de Google señala que, para instrucciones muy complejas o técnicas, <strong>los prompts en inglés suelen ofrecer la máxima precisión</strong>. Si un prompt muy largo en español no te da el resultado esperado, tradúcelo al inglés con Gemini o ChatGPT manteniendo exactamente la misma estructura.</li>
+          <li><strong>Divide escenas complejas en dos tomas:</strong> Si intentas pedir demasiadas acciones distintas en un solo clip de 7 segundos (por ejemplo, ponerse el reloj y luego correr), la IA puede generar saltos visuales. Es mejor generar dos clips cortos por separado y unirlos en el <strong>Creador de Escenas</strong>.</li>
+          <li><strong>Deja márgenes de seguridad en anuncios 9:16:</strong> Al diseñar piezas para Instagram Stories, Reels o TikTok, pide explícitamente <em>«márgenes amplios arriba y abajo»</em> para que los botones de la red social no tapen tu titular ni tu botón de WhatsApp.</li>
+          <li><strong>Adapta tus plantillas con IA externa:</strong> No reescribas <em>prompts</em> desde cero cada vez. Guarda tus estructuras ganadoras y pídele a ChatGPT o Gemini que las adapte a cada nuevo producto de tu catálogo.</li>
+        </ol>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="7">← Anterior: 10 Casos Prácticos</button>
+        <button class="nav-step-btn nav-next" data-go="9">Siguiente: 10 Proyectos →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 9: 10 PROYECTOS
+         ========================================================= -->
+    <section class="tab-section" data-t="10 Proyectos Integradores Autónomos">
+      <div class="card">
+        <h2 class="section-heading">10. Diez Proyectos Integradores Autónomos</h2>
+        <p>Pon a prueba todo lo aprendido completando estos 10 proyectos de principio a fin sin ayuda externa:</p>
+        <ol>
+          <li><strong>Catálogo de e-commerce de 3 productos:</strong> Toma fotos caseras de tres objetos distintos de tu casa, súbelos como Ingredientes, genera una fotografía de estudio coherente para cada uno (mismo fondo y luz) y descárgalos en tamaño original.</li>
+          <li><strong>Campaña completa para Instagram Stories (9:16):</strong> Elige un producto real o ficticio, adapta el Prompt 3 con ChatGPT o Gemini, genera 3 variantes de anuncio vertical, corrige cualquier defecto de contraste en el texto mediante edición conversacional y expórtalo listo para publicar.</li>
+          <li><strong>Microdocumental de naturaleza de 2 escenas:</strong> Genera dos imágenes cinematográficas horizontales (16:9) de un mismo animal en dos momentos del día, anímalas en <strong>Vídeo → Fotogramas</strong> y únelas en el <strong>Creador de Escenas</strong> recortando los inicios lentos.</li>
+          <li><strong>Spot publicitario de producto en acción (Ingredientes + Fotogramas):</strong> Combina una toma de producto en uso (<strong>Modo Ingredientes</strong>) con un plano detalle final sobre piedra o madera (<strong>Modo Fotogramas</strong>) para crear un anuncio vertical de 14 segundos.</li>
+          <li><strong>Kit modular de diseño gráfico con Nano Banana 3:</strong> Genera una escena publicitaria compleja, aplica <strong>Extracción de imágenes</strong> para obtener las capas <code>.png</code> transparentes e impórtalas en Canva para montar tres tamaños distintos (cuadrado, historia y banner web).</li>
+          <li><strong>Pruebas A/B de iluminación con el Agente de Flow:</strong> Activa el <strong>Agente</strong>, arrastra la foto de un producto y pídele 10 variantes con estilos de iluminación opuestos (minimalista blanco, neón nocturno, luz cálida de hogar, estudio dramático) para seleccionar la de mayor impacto visual.</li>
+          <li><strong>Secuencia continua usando «Guardar fotograma»:</strong> Genera un primer clip de 7 segundos, páusalo en el último segundo útil, haz clic en <strong>Guardar fotograma</strong> y úsalo como <strong>Fotograma inicial</strong> de un segundo clip para continuar exactamente el movimiento de la cámara.</li>
+          <li><strong>Miniaplicación de filtros corporativos con Flow Tools:</strong> En el panel izquierdo de la versión de escritorio, entra en <strong>Herramientas → Crear herramienta</strong> y crea una utilidad personalizada que aplique siempre la paleta de color de tu marca a cualquier foto que subas.</li>
+          <li><strong>Publicación directa de Short en YouTube:</strong> Crea un vídeo vertical de 7 segundos con sonido integrado en Flow, revísalo en la app móvil y publícalo en tu canal mediante la función <strong>Compartir en YouTube</strong>.</li>
+          <li><strong>Flujo automatizado de embudo hacia WhatsApp:</strong> Diseña 1 imagen de portada de catálogo + 1 anuncio vertical con llamada a la acción <em>«Pide el tuyo por WhatsApp»</em> + 1 vídeo corto en modo Ingredientes, preparando todos los archivos para subirlos a una campaña de Meta Ads.</li>
+        </ol>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="8">← Anterior: Buenas Prácticas</button>
+        <button class="nav-step-btn nav-next" data-go="10">Siguiente: Glosario →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 10: GLOSARIO
+         ========================================================= -->
+    <section class="tab-section" data-t="Glosario Técnico para Principiantes">
+      <div class="card">
+        <h2 class="section-heading">11. Glosario Técnico para Principiantes</h2>
+        <ul>
+          <li><strong>Agente de Google Flow:</strong> Modo inteligente que interpreta peticiones complejas en lenguaje natural, decide qué modelo usar y permite pedir múltiples variantes por lotes.</li>
+          <li><strong>Creador de Escenas (Scenebuilder):</strong> Editor integrado (disponible en ordenador) para ordenar varios clips de vídeo en una línea de tiempo, recortar sus extremos y descargar una escena continua.</li>
+          <li><strong>Créditos (o Puntos de Google Flow):</strong> Saldo que se consume al generar o editar vídeos. Las cuentas gratuitas reciben 50 al día; la generación de imágenes consume 0 créditos.</li>
+          <li><strong>Flow Tools (Herramientas de Flow):</strong> Miniaplicaciones predefinidas o creadas mediante lenguaje natural dentro de Google Flow para automatizar efectos, filtros o estilos repetitivos.</li>
+          <li><strong>Fotograma inicial / final:</strong> Imagen estática exacta que se adjunta en <strong>Vídeo → Fotogramas</strong> para indicar cómo debe empezar (y opcionalmente terminar) un vídeo.</li>
+          <li><strong>Ingredientes:</strong> Archivos de imagen (como la foto de un producto o un personaje) que se adjuntan como referencia visual para que la IA los mantenga reconocibles dentro de una nueva escena de imagen o vídeo.</li>
+          <li><strong>Nano Banana (Pro / 2.1 / 2 Lite / 3):</strong> Familia de modelos de inteligencia artificial de Google especializados en generación y edición de imágenes de alta precisión.</li>
+          <li><strong>Omni Flash / Veo:</strong> Modelos de inteligencia artificial generativa utilizados en Google Flow para crear vídeos realistas con movimiento coherente y sonido integrado.</li>
+          <li><strong>Prompt:</strong> Instrucción o descripción escrita en lenguaje natural con la que indicas a la inteligencia artificial qué debe crear o modificar.</li>
+          <li><strong>Relación de aspecto:</strong> Proporción entre el ancho y el alto de una imagen o vídeo (por ejemplo: <strong>16:9</strong> horizontal, <strong>9:16</strong> vertical para móviles, <strong>3:4</strong> retrato, <strong>1:1</strong> cuadrado).</li>
+          <li><strong>SynthID:</strong> Marca de agua digital invisible incrustada automáticamente por Google en imágenes y vídeos para identificar su origen mediante IA.</li>
+        </ul>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="9">← Anterior: 10 Proyectos</button>
+        <button class="nav-step-btn nav-next" data-go="11">Siguiente: 33 Preguntas (Q&A) →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 11: 33 PREGUNTAS (Q&A) — ANTES DE ERRORES
+         ========================================================= -->
+    <section class="tab-section" data-t="33 Preguntas (Q&A) por Nivel de Dificultad">
+      <div class="card">
+        <h2 class="section-heading">12. Banco de 33 Preguntas y Respuestas (Nivel 1, Nivel 2 y Nivel 3)</h2>
+        <p>Consulta las 33 preguntas frecuentes ordenadas progresivamente por dificultad. Por defecto las respuestas están plegadas para facilitar el repaso y la autoevaluación.</p>
+
+        <div class="qa-controls">
+          <button class="btn-primary" id="btnExpandAllQA">+ Desplegar todas respuestas</button>
+          <button class="btn-secondary" id="btnCollapseAllQA">- Plegar todas las respuestas</button>
+        </div>
+
+        <h3>Nivel 1 — Básico (Preguntas 1 a 11)</h3>
+
+        <details class="qa-item">
+          <summary>1. ¿Necesito pagar una suscripción para empezar a usar Google Flow?</summary>
+          <div class="qa-answer">No. Puedes utilizar la versión gratuita accediendo a <code>flow.google.com</code> con una cuenta personal de Gmail verificada (+18 años), obteniendo generación de imágenes gratuita (sujeta a límites diarios por modelo) y 50 créditos diarios para vídeo.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>2. ¿Cuántos créditos cuesta crear una imagen en Google Flow?</summary>
+          <div class="qa-answer">Crear imágenes consume <strong>0 créditos</strong>. Puedes generar variantes libremente respetando el límite diario de cada modelo (por ejemplo, hasta 20/día en Nano Banana Pro y hasta 400/día combinadas en Nano Banana 2.1 y 2 Lite sin suscripción).</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>3. ¿Qué pasa si se me acaban los 50 créditos de vídeo hoy?</summary>
+          <div class="qa-answer">Los créditos gratuitos se recargan automáticamente cada día (50 nuevos créditos cada 24 horas). Si necesitas más volumen diario o mensual, puedes suscribirte a un plan Google AI Plus, Pro o Ultra.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>4. ¿Qué modelo debo elegir por defecto para crear imágenes publicitarias?</summary>
+          <div class="qa-answer"><strong>Nano Banana Pro</strong> es la opción recomendada por defecto para diseños complejos, detalles nítidos en productos y anuncios que incluyen texto legible.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>5. ¿Para qué sirve el selector x1, x2, x3, x4?</summary>
+          <div class="qa-answer">Indica cuántas versiones diferentes generará la IA a partir de un mismo <em>prompt</em> en un solo envío. En imágenes conviene usar <code>x3</code> o <code>x4</code> porque cuesta 0 créditos; en vídeo conviene usar <code>x1</code> si tienes pocos créditos.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>6. ¿Qué relación de aspecto debo usar para Instagram Stories, Reels o TikTok?</summary>
+          <div class="qa-answer">Debes seleccionar el formato vertical <strong>9:16</strong> (formato historia).</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>7. ¿Cómo logro que la IA use la foto real de mi producto y no invente otro?</summary>
+          <div class="qa-answer">Haz clic en <code>+</code> → <strong>Subir contenido</strong>, selecciona tu foto, haz clic sobre ella para marcarla y pulsa <strong>Agregar a la instrucción</strong> asegurándote de que la miniatura aparezca en el cuadro de texto.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>8. ¿Pierdo mi imagen original si le pido a Google Flow que la edite?</summary>
+          <div class="qa-answer">No. Cada edición crea una nueva versión dentro de tu proyecto y conserva todas las versiones anteriores en el historial para que puedas volver atrás cuando quieras.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>9. ¿Los vídeos generados en Google Flow incluyen sonido?</summary>
+          <div class="qa-answer">Sí. Google Flow genera automáticamente audio ambiental o música sincronizada con la escena del vídeo.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>10. ¿En qué resolución máxima puedo descargar vídeos en la versión gratuita?</summary>
+          <div class="qa-answer">En la versión gratuita la resolución máxima de vídeo es <strong>720p</strong>. La resolución <strong>1080p</strong> está reservada para suscriptores de Google AI Ultra.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>11. ¿Cómo descargo una imagen con su máxima calidad?</summary>
+          <div class="qa-answer">Abre la imagen deseada en tu proyecto, haz clic en el icono de <strong>Descargar</strong> en la parte superior y elige la opción <strong>Tamaño original</strong>.</div>
+        </details>
+
+        <h3>Nivel 2 — Avanzado (Preguntas 12 a 22)</h3>
+
+        <details class="qa-item">
+          <summary>12. ¿Cuál es la diferencia exacta entre usar Vídeo → Fotogramas y Vídeo → Ingredientes?</summary>
+          <div class="qa-answer"><strong>Fotogramas</strong> usa tu imagen como el primer cuadro congelado exacto del vídeo y la anima desde ese encuadre; <strong>Ingredientes</strong> usa tu imagen como referencia del objeto/personaje para integrarlo en una escena y encuadre completamente nuevos.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>13. ¿Cuánto consume aproximadamente un vídeo de 7 segundos con 1 solo intento?</summary>
+          <div class="qa-answer">Según la demostración en la interfaz gratuita, generar 1 versión de un vídeo de 7 segundos consume alrededor de <strong>21 créditos</strong> (dejándote 29 de los 50 diarios). Aumentar la duración o los intentos eleva el gasto.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>14. ¿Qué significa el mensaje de que no puedo generar vídeos entre las 14:00 y las 17:00 UTC?</summary>
+          <div class="qa-answer">Es una limitación oficial para cuentas sin suscripción durante las horas de mayor tráfico global. En ese horario puedes seguir creando imágenes y usando el Agente, o bien suscribirte a un plan Google AI para tener acceso inmediato.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>15. ¿Cómo corrijo un símbolo extraño o un texto poco legible en un anuncio ya generado?</summary>
+          <div class="qa-answer">No empieces de cero: responde sobre esa misma imagen pidiendo la corrección exacta, por ejemplo: <em>«Elimina el símbolo y agrega una sombra oscura detrás del texto inferior para que resalte más»</em>.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>16. ¿Cómo puedo adaptar los prompts del tutorial a un producto distinto (zapatos, perfumes, cursos)?</summary>
+          <div class="qa-answer">Copia cualquiera de los <em>prompts</em> de este tutorial, pégalo en ChatGPT o Gemini y escribe: <em>«Adáptame este prompt para este producto que yo vendo: [tu producto]»</em>.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>17. ¿Por qué en un vídeo publicitario el brazo o el producto a veces salta de posición?</summary>
+          <div class="qa-answer">Ocurre cuando pides demasiadas acciones secuenciales en un único clip continuo. Para evitarlo, divide el <em>prompt</em> en dos clips cortos (escena 1: ajustar el reloj; escena 2: correr) y únelos después.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>18. ¿Qué navegador es obligatorio o recomendado en ordenador para evitar fallos?</summary>
+          <div class="qa-answer">Google recomienda utilizar un navegador basado en Chromium, específicamente <strong>Google Chrome</strong> o <strong>Microsoft Edge</strong>.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>19. ¿Puedo elegir el fotograma inicial y también el fotograma final de un vídeo?</summary>
+          <div class="qa-answer">Sí. En <strong>Vídeo → Fotogramas</strong> puedes adjuntar una imagen de inicio y, opcionalmente, una imagen de fin para que la IA genere la transición entre ambas.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>20. ¿Qué ocurre con mi límite diario de imágenes si una generación falla o la bloquea el filtro de seguridad?</summary>
+          <div class="qa-answer">Según la documentación oficial de Google, las generaciones fallidas o bloqueadas por filtros de seguridad <strong>no se descuentan</strong> de tu límite diario de imágenes.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>21. ¿En qué idioma conviene escribir los prompts complejos?</summary>
+          <div class="qa-answer">Aunque Google Flow soporta español y decenas de idiomas, la documentación oficial recomienda redactar en <strong>inglés</strong> cuando busques la máxima precisión en <em>prompts</em> muy complejos o técnicos.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>22. ¿Cómo puedo reutilizar el último instante de un vídeo para continuar la historia en otro clip?</summary>
+          <div class="qa-answer">En ordenador, pausa el vídeo en el cuadro deseado, coloca el cursor sobre él y haz clic en <strong>Guardar fotograma</strong>; luego usa esa imagen guardada como fotograma inicial del siguiente vídeo.</div>
+        </details>
+
+        <h3>Nivel 3 — PRO (Preguntas 23 a 33)</h3>
+
+        <details class="qa-item">
+          <summary>23. ¿Qué ventajas aporta Nano Banana 3 frente a versiones anteriores para diseñadores gráficos?</summary>
+          <div class="qa-answer">Permite generar en 1K/2K nativo, usar hasta 14 imágenes de referencia, editar texto directamente en la imagen, exportar gráficos vectoriales en <strong>SVG</strong> y separar una imagen en hasta <strong>6 capas <code>.png</code> transparentes</strong>.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>24. ¿Qué funciones de Google Flow existen únicamente en ordenador y no en la app móvil?</summary>
+          <div class="qa-answer">El <strong>Creador de Escenas (Scenebuilder)</strong>, los controles avanzados de posición y movimiento de cámara, la edición por lotes, la extracción de capas de Nano Banana 3 y la creación de <strong>Herramientas personalizadas (Flow Tools)</strong>.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>25. ¿Cómo funciona exactamente el Agente de Google Flow y cuándo conviene activarlo?</summary>
+          <div class="qa-answer">Al activar <strong>Agente</strong> en la ventana de peticiones, puedes darle instrucciones complejas por lotes (como <em>«Crea 20 variantes de esta imagen con diferentes luces»</em>) y el agente enruta la tarea al modelo óptimo automáticamente sin cobrar créditos por la consulta.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>26. ¿Qué requisitos necesito para crear mis propias Herramientas personalizadas (Flow Tools)?</summary>
+          <div class="qa-answer">Debes acceder desde la versión web de escritorio y contar con una suscripción a <strong>Google AI Plus, Pro o Ultra</strong> (los usuarios gratuitos solo pueden usar las herramientas predefinidas por Google).</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>27. ¿Qué es el Creador de Escenas (Scenebuilder) y cómo se estructura un montaje profesional?</summary>
+          <div class="qa-answer">Es la línea de tiempo integrada donde añades múltiples clips (<em>Más → Añadir a la escena</em>), los reordenas arrastrándolos, recortas sus extremos con los controladores y exportas la secuencia unificada.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>28. ¿Cómo funciona la marca de agua SynthID y qué implica para publicaciones comerciales?</summary>
+          <div class="qa-answer">Es una firma digital invisible integrada en todo el contenido generado por Google Flow para certificar su origen de IA. Por política de Google, no debe alterarse ni eliminarse.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>29. ¿Cómo evito que mis proyectos o fotos de producto se usen para entrenar o mejorar Google Flow?</summary>
+          <div class="qa-answer">En la web de Flow, abre el menú <strong>Más</strong> en la parte superior y desactiva la opción <strong>«Ayuda a mejorar Google Flow»</strong>. Aun así, evita subir datos confidenciales.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>30. ¿Cómo revoco el acceso a un vídeo o imagen si ya compartí el enlace público?</summary>
+          <div class="qa-answer">Según las normas de gestión de recursos de Flow, la única manera de dejar de compartir un enlace público ya generado es <strong>eliminar la creación original</strong> dentro de tu proyecto.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>31. ¿Qué restricciones geográficas y de seguridad tiene la función de Avatar (@me)?</summary>
+          <div class="qa-answer">Permite incluir tu rostro y voz verificados en escenas mediante <code>@me</code> desde la app móvil, pero <strong>no está disponible en el EEE, Reino Unido ni Suiza</strong>, y sus datos no pueden compartirse mediante enlaces públicos ni en Flow Tools.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>32. ¿Qué planes de Google Workspace incluyen acceso a Google Flow sin coste adicional?</summary>
+          <div class="qa-answer">Los planes Business (Starter, Standard, Plus), Enterprise (Starter, Standard, Plus), Education Standard/Plus, Google AI Pro for Education y la edición antigua sin coste de G Suite incluyen acceso con 50 créditos diarios.</div>
+        </details>
+
+        <details class="qa-item">
+          <summary>33. ¿Cómo se gestiona la compra de créditos extra si supero el límite mensual de un plan Pro o Ultra?</summary>
+          <div class="qa-answer">Los suscriptores de <strong>Google AI Pro</strong> y <strong>Google AI Ultra</strong> pueden adquirir paquetes adicionales de créditos de IA a través de Google One para extender su capacidad de creación en Google Flow, Gemini y Google Antigravity.</div>
+        </details>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="10">← Anterior: Glosario</button>
+        <button class="nav-step-btn nav-next" data-go="12">Siguiente: ERRORES →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 12: ERRORES (TROUBLESHOOTING)
+         ========================================================= -->
+    <section class="tab-section" data-t="Solución de Problemas Comunes (ERRORES)">
+      <div class="card">
+        <h2 class="section-heading">9. Solución de Problemas Comunes (Troubleshooting)</h2>
+        <p>Consulta esta tabla cuando te encuentres con un bloqueo o un resultado inesperado:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Problema / Mensaje de error</th>
+                <th>Causa probable</th>
+                <th>Solución paso a paso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>«No tienes suficientes créditos para realizar esta acción»</strong> (o aviso naranja)</td>
+                <td>Has agotado tus 50 créditos diarios o el número de intentos (<code>x2</code>, <code>x3</code>, <code>x4</code>) supera tu saldo actual.</td>
+                <td>Reduce la cantidad de intentos a <strong><code>x1</code></strong> o baja la duración del clip. Si tu saldo es 0, espera al restablecimiento de 24 horas, actualiza a un plan Google AI o continúa trabajando al día siguiente.</td>
+              </tr>
+              <tr>
+                <td><strong>No puedo generar vídeos entre las 14:00 y las 17:00 UTC</strong></td>
+                <td>Restricción oficial en horas de máxima demanda para usuarios sin suscripción.</td>
+                <td>Durante esa franja puedes seguir generando imágenes (0 créditos) y usando el Agente, o esperar fuera de esa ventana horaria para generar tus vídeos.</td>
+              </tr>
+              <tr>
+                <td><strong>La IA ignora la foto de mi producto y crea otro diferente</strong></td>
+                <td>Subiste la imagen, pero olvidaste hacer clic en <strong>Agregar a la instrucción</strong>, o no describiste sus rasgos clave.</td>
+                <td>Verifica que la miniatura de tu foto aparece dentro de la caja de texto del <em>prompt</em> antes de enviar. Además, describe explícitamente qué debe conservar (<em>«conserva la caja negra redonda, los dos botones y la pantalla apagada»</em>).</td>
+              </tr>
+              <tr>
+                <td><strong>Aparecen símbolos raros o letras deformadas en el anuncio</strong></td>
+                <td>La IA interpretó mal un signo o añadió elementos decorativos no deseados.</td>
+                <td>No borres todo: selecciona esa versión y escribe <em>«Elimina el símbolo [describe dónde está]»</em>. Para evitar textos inventados, termina siempre el prompt con <em>«Usa solo esos dos textos»</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>El texto inferior del anuncio casi no se lee sobre el fondo</strong></td>
+                <td>Falta contraste entre el color de la letra y la fotografía de fondo.</td>
+                <td>Pide una edición conversacional: <em>«Al texto inferior agrégale una sombra oscura para que resalte más»</em> o solicita que coloque un rectángulo semitransparente detrás del texto.</td>
+              </tr>
+              <tr>
+                <td><strong>En el vídeo, el brazo o el objeto cambia de lado o se deforma</strong></td>
+                <td>Demasiadas acciones complejas en una sola toma continua de pocos segundos.</td>
+                <td>Divide la acción en dos clips separados (primero ajustar la correa, luego correr) o cambia a <strong>Modo Fotogramas</strong> usando una imagen inicial limpia.</td>
+              </tr>
+              <tr>
+                <td><strong>No encuentro el Creador de Escenas ni los controles de cámara</strong></td>
+                <td>Estás usando la app móvil o un navegador no compatible.</td>
+                <td>Accede desde un <strong>ordenador</strong> usando un navegador Chromium (<strong>Google Chrome</strong> o <strong>Microsoft Edge</strong>), donde están habilitadas todas las funciones avanzadas.</td>
+              </tr>
+              <tr>
+                <td><strong>La generación falla o se bloquea sin mostrar imagen</strong></td>
+                <td>Activación de filtros de seguridad o error temporal de red.</td>
+                <td>Revisa que tu <em>prompt</em> no contenga palabras ambiguas que activen filtros; las generaciones fallidas o bloqueadas no consumen tu cuota diaria de imágenes.</td>
+              </tr>
+              <tr>
+                <td><strong>No aparece la opción de Avatar (<code>@me</code>)</strong></td>
+                <td>Estás en una región restringida o usando la versión web en lugar de la app móvil.</td>
+                <td>La creación de Avatar se realiza desde la app móvil y no está disponible en el EEE, Reino Unido ni Suiza.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="11">← Anterior: 33 Preguntas (Q&A)</button>
+        <button class="nav-step-btn nav-next" data-go="13">Siguiente: PROMPTS →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 13: PROMPTS (RECOPILATORIO COMPLETO)
+         ========================================================= -->
+    <section class="tab-section" data-t="PROMPTS — Recopilatorio Completo">
+      <div class="card">
+        <h2 class="section-heading">13. Recopilatorio Completo de Prompts del Tutorial</h2>
+        <p>A continuación tienes todos los <em>prompts</em> exactos utilizados en el tutorial, acompañados de una breve descripción de dónde se emplean y listos para copiar con un clic.</p>
+
+        <h3>A. Prompts maestros del documento «Google flow prompts»</h3>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 1 · Imagen cinematográfica desde cero (Guacamaya roja)</span>
+            <button class="copy-btn" data-copy-target="p1">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 3.2 y Ejemplo 1. Modo <strong>Imagen</strong> | Modelo <strong>Nano Banana Pro</strong> | Formato <strong>3:4</strong> o <strong>16:9</strong> | Sin imagen adjunta.</p>
+          <div class="prompt-text" id="p1">Crea una imagen cinematográfica horizontal de una guacamaya roja posada en una rama cubierta de musgo, en la Amazonía peruana justo después de la lluvia. Usa un primer plano a la altura de sus ojos, en ángulo de tres cuartos. La cabeza y la parte superior del cuerpo deben ocupar más de la mitad del encuadre. Muestra el ojo, el pico y pequeñas gotas de agua sobre las plumas rojas, amarillas y azules con mucho detalle.
+
+Coloca la guacamaya a la derecha, mirando ligeramente hacia la cámara. A la izquierda, deja ver una cascada entre helechos gigantes, suavemente desenfocada. Un rayo de sol atraviesa la neblina e ilumina el borde de las plumas, mientras la selva conserva sus verdes profundos. Mantén el ojo del ave perfectamente enfocado. Estética de documental de naturaleza, con texturas realistas y luz natural. Sin texto ni logotipos.</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 2 · De foto casera a foto de catálogo premium (Reloj deportivo)</span>
+            <button class="copy-btn" data-copy-target="p2">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 3.3 y Ejemplo 3. Modo <strong>Imagen</strong> | Modelo <strong>Nano Banana Pro</strong> | Formato <strong>3:4</strong> o <strong>1:1</strong> | Con foto casera del reloj adjunta.</p>
+          <div class="prompt-text" id="p2">Transforma la foto adjunta en una fotografía de catálogo premium para una tienda de tecnología. Coloca el mismo reloj sobre un bloque bajo de piedra volcánica gris oscuro, con la caja apoyada cerca del borde y un tramo de la correa naranja cayendo suavemente por el frente. Fotografía el reloj desde un ángulo de tres cuartos, más bajo que en la foto original, para mostrar al mismo tiempo el grosor de la caja, los dos botones laterales y las perforaciones de la correa. Usa un fondo gris grafito y luz suave de estudio. Añade un reflejo fino en el borde de la caja y una luz lateral que revele la textura de la silicona. Conserva la forma, el color y las proporciones del reloj, la pantalla apagada y la hebilla negra. Muestra el producto completo y nítido. Sin texto, logotipos ni accesorios.</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 3 · Anuncio vertical para Instagram con texto integrado</span>
+            <button class="copy-btn" data-copy-target="p3">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 3.4, Ejemplo 5 y Proyecto 2. Modo <strong>Imagen</strong> | Modelo <strong>Nano Banana Pro</strong> | Formato <strong>9:16</strong> | Con foto del reloj adjunta.</p>
+          <div class="prompt-text" id="p3">Diseña un anuncio vertical para Instagram usando el reloj deportivo de la foto adjunta. Muestra un primer plano del reloj en la muñeca de una persona que está a punto de empezar a correr. Solo se ve el antebrazo. Al fondo, las líneas curvas de una pista de atletismo se desenfocan con la luz cálida del amanecer. Coloca la muñeca en diagonal en la mitad inferior para que la correa naranja destaque. Conserva la caja negra redonda, los dos botones laterales, la pantalla apagada y la correa perforada del producto original. En la parte superior, escribe exactamente «LISTO PARA TU PRÓXIMA CARRERA?» en letras blancas grandes. Al pie, escribe «Pide el tuyo por WhatsApp». Deja márgenes amplios para que ambos textos se lean en el celular. Usa solo esos dos textos.</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 4 · Vídeo en Modo Fotogramas (La guacamaya se prepara para volar)</span>
+            <button class="copy-btn" data-copy-target="p4">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 4.2 y Ejemplo 6. Modo <strong>Vídeo → Fotogramas</strong> | Modelo <strong>Omni Flash</strong> | Adjuntando la imagen del Prompt 1 como fotograma inicial.</p>
+          <div class="prompt-text" id="p4">Comienza con el mismo primer plano de la imagen adjunta. La guacamaya parpadea y gira lentamente la cabeza hacia la cascada. Al moverse, caen unas gotas de sus plumas. La cámara retrocede suavemente para revelar la rama y parte de la selva. Al final, la guacamaya abre las alas por completo y se inclina hacia delante, lista para despegar. Termina justo antes de que deje la rama. Mantén la luz natural y el movimiento continuo, en una sola toma.</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 5 · Vídeo en Modo Fotogramas (Plano detalle del reloj)</span>
+            <button class="copy-btn" data-copy-target="p5">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 4.2, Ejemplo 7 y Ejemplo 10. Modo <strong>Vídeo → Fotogramas</strong> | Formato <strong>9:16</strong> | Adjuntando la imagen de catálogo del Prompt 2 como fotograma inicial.</p>
+          <div class="prompt-text" id="p5">Empieza con el mismo encuadre de la imagen adjunta: el reloj deportivo de correa naranja apoyado sobre la piedra volcánica. La cámara se acerca lentamente y se desplaza un poco hacia la derecha para revelar los dos botones laterales. Mientras avanza, un reflejo suave recorre el borde de la caja negra y la luz lateral resalta la textura de la correa naranja. Termina con un primer plano nítido del reloj en el que se vean el borde de la caja, los botones y el inicio de la correa perforada. Mantén el reloj inmóvil, la pantalla apagada y el fondo gris oscuro. Una sola toma, sin cortes ni texto.</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 6 · Vídeo en Modo Ingredientes (Anuncio vertical con corredora)</span>
+            <button class="copy-btn" data-copy-target="p6">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 4.3, Ejemplo 8 y Ejemplo 10. Modo <strong>Vídeo → Ingredientes</strong> | Formato <strong>9:16</strong> | Adjuntando la foto casera original del reloj.</p>
+          <div class="prompt-text" id="p6">Crea un video publicitario vertical usando el reloj de la imagen adjunta como referencia. La escena comienza con un primer plano del reloj en la muñeca de una corredora, que ajusta la correa antes de salir a correr por un sendero entre árboles. Se ve la muñeca y parte del antebrazo. Una vez ajustada la correa, la corredora da sus primeros pasos y la cámara acompaña el movimiento del brazo, manteniendo el reloj enfocado. La luz del amanecer se filtra entre los árboles y resalta el color naranja de la correa. Conserva la caja negra redonda, los dos botones laterales, la pantalla apagada y la correa naranja perforada. Una sola toma continua, sin texto ni logotipos añadidos.</div>
+        </div>
+
+        <h3>B. Prompts de edición, refinamiento y adaptación empleados en el tutorial en vídeo</h3>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 7 · Añadir elementos al fondo (Edición conversacional)</span>
+            <button class="copy-btn" data-copy-target="p7">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 3.5 y Ejemplo 2. Edición conversacional sobre la imagen generada de la guacamaya.</p>
+          <div class="prompt-text" id="p7">me gustaría que en el fondo se pueda ver loros volando</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 8 · Cambiar por completo el escenario del producto</span>
+            <button class="copy-btn" data-copy-target="p8">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 3.5 y Ejemplo 4. Iteración de fondo sobre fotografía de producto.</p>
+          <div class="prompt-text" id="p8">Mira no me gusta el fondo coloca el producto en otro lado</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 9 · Corregir errores y mejorar legibilidad del texto</span>
+            <button class="copy-btn" data-copy-target="p9">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 3.5 y Ejemplo 5. Corrección puntual sobre anuncios verticales 9:16 con tipografía.</p>
+          <div class="prompt-text" id="p9">elimina el símbolo
+al texto de pide el tuyo por WhatsApp agrégale una sombra oscura para que resalte más</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 10 · Adaptación rápida mediante ChatGPT o Gemini</span>
+            <button class="copy-btn" data-copy-target="p10">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 5.5 y Sección 8.7. Utilizado en ChatGPT o Gemini para adaptar cualquier plantilla de Google Flow a tu propio catálogo.</p>
+          <div class="prompt-text" id="p10">Adáptame este prompt para este producto que yo vendo.</div>
+        </div>
+
+        <h3>C. Prompts adicionales para funciones avanzadas (Ejemplos 9 y 10 / Flow Tools)</h3>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 11 · Generación por lotes con el Agente de Flow</span>
+            <button class="copy-btn" data-copy-target="p11">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 5.1 y Ejemplo 9. Con el interruptor <strong>Agente</strong> activado en la ventana de peticiones.</p>
+          <div class="prompt-text" id="p11">Crea 6 variantes de esta imagen con diferentes luces de estudio (neón azul, luz cálida de atardecer, luz cenital dramática)</div>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-meta">
+            <span class="prompt-badge">Prompt 12 · Creación de herramienta personalizada en Flow Tools</span>
+            <button class="copy-btn" data-copy-target="p12">Copiar Prompt</button>
+          </div>
+          <p><strong>Dónde se emplea:</strong> Sección 5.3 y Proyecto 8. En versión de escritorio dentro de <strong>Herramientas → Crear herramienta</strong>.</p>
+          <div class="prompt-text" id="p12">Crea una aplicación de filtros de imágenes con un control deslizante para la escala de grises y el cambio de tono</div>
+        </div>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="12">← Anterior: ERRORES</button>
+        <button class="nav-step-btn nav-next" data-go="14">Siguiente: FUENTES →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 14: FUENTES
+         ========================================================= -->
+    <section class="tab-section" data-t="Fuentes Fiables y Documentación Oficial">
+      <div class="card">
+        <h2 class="section-heading">14. Fuentes Fiables y Documentación Oficial</h2>
+        <p>Todos los enlaces oficiales de Google y Google Labs utilizados como base documental. Cada recurso dispone de su botón para abrirlo en una nueva ventana y de botón para copiar la URL.</p>
+
+        <h3>Documentación oficial de Google y Google Labs (prioritaria)</h3>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Plataforma oficial de Google Flow</span>
+            <span class="link-url" id="u1">https://flow.google.com</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u1">Copiar URL</button>
+            <a class="open-ext-btn" href="https://flow.google.com" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Centro de Ayuda oficial de Google Flow</span>
+            <span class="link-url" id="u2">https://support.google.com/flow/?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u2">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Empezar a usar Google Flow (requisitos, navegadores y planes)</span>
+            <span class="link-url" id="u3">https://support.google.com/flow/answer/16353333?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u3">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/16353333?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Modelos de Google Flow y funciones compatibles (Nano Banana, Omni Flash, Veo)</span>
+            <span class="link-url" id="u4">https://support.google.com/flow/answer/16352836?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u4">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/16352836?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Crear y editar imágenes en Google Flow (límites diarios, Agente, capas)</span>
+            <span class="link-url" id="u5">https://support.google.com/flow/answer/16729550?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u5">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/16729550?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Crear vídeos en Google Flow (texto, ingredientes, fotogramas)</span>
+            <span class="link-url" id="u6">https://support.google.com/flow/answer/16353334?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u6">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/16353334?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Editar vídeos y crear escenas (Creador de Escenas / Scenebuilder)</span>
+            <span class="link-url" id="u7">https://support.google.com/flow/answer/16935718?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u7">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/16935718?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Gestionar créditos/puntos de Google Flow y horas pico</span>
+            <span class="link-url" id="u8">https://support.google.com/flow/answer/16526234?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u8">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/16526234?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Gestionar proyectos, recursos, enlaces compartidos y YouTube (SynthID)</span>
+            <span class="link-url" id="u9">https://support.google.com/flow/answer/16935308?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u9">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/16935308?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Crear y gestionar herramientas en Google Flow (Flow Tools)</span>
+            <span class="link-url" id="u10">https://support.google.com/labs/answer/17104535?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u10">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/labs/answer/17104535?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Gestionar tus datos y privacidad en Google Flow</span>
+            <span class="link-url" id="u11">https://support.google.com/flow/answer/17025472?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u11">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/17025472?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Idiomas, países y territorios disponibles</span>
+            <span class="link-url" id="u12">https://support.google.com/flow/answer/16353544?hl=es</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u12">Copiar URL</button>
+            <a class="open-ext-btn" href="https://support.google.com/flow/answer/16353544?hl=es" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Google DeepMind — Documentación de Nano Banana 3</span>
+            <span class="link-url" id="u13">https://deepmind.google/models/nano-banana/nano-banana-3/</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u13">Copiar URL</button>
+            <a class="open-ext-btn" href="https://deepmind.google/models/nano-banana/nano-banana-3/" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <div class="link-card">
+          <div class="link-info">
+            <span class="link-title">Google Blog — Nuevos agentes, apps móviles y Gemini Omni en Google Flow</span>
+            <span class="link-url" id="u14">https://blog.google/innovation-and-ai/models-and-research/google-labs/flow-updates/</span>
+          </div>
+          <div class="link-actions">
+            <button class="copy-btn" data-copy-target="u14">Copiar URL</button>
+            <a class="open-ext-btn" href="https://blog.google/innovation-and-ai/models-and-research/google-labs/flow-updates/" target="_blank" rel="noopener noreferrer">Abrir enlace en nueva ventana</a>
+          </div>
+        </div>
+
+        <h3>Fuentes base del tutorial práctico</h3>
+        <ul>
+          <li><strong>Video tutorial en YouTube («COMO USAR GOOGLE FLOW DESDE CERO 2026 TUTORIAL», canal Susan Gorbina):</strong> Fuente audiovisual principal del cuaderno (enlace registrado en la nota <em>URL DEL VÍDEO</em>).</li>
+          <li><strong>Documento de Google Drive («Google flow prompts»):</strong> Recopilatorio original de los 6 <em>prompts</em> base del tutorial (enlace registrado en la nota <em>URL DEL DOCUMENTO DRIVE</em> y en la descripción del vídeo).</li>
+        </ul>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="13">← Anterior: PROMPTS</button>
+        <button class="nav-step-btn nav-next" data-go="15">Siguiente: CRÉDITOS →</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+    <!-- =========================================================
+         PESTAÑA 15: CRÉDITOS
+         ========================================================= -->
+    <section class="tab-section" data-t="CRÉDITOS y Ficha Técnica">
+      <div class="card">
+        <h2 class="section-heading">Créditos y Autoría</h2>
+
+        <!-- Instancia 2 del SVG Hero Animado (generado desde la misma plantilla única) -->
+        <div class="hero-svg-stage" id="svgHeroCredits"></div>
+
+        <p style="text-align:center;font-size:0.92rem;opacity:0.88;">Ilustración vectorial animada compartida: representa el ecosistema creativo de Google Flow integrando Nano Banana, Ingredientes, Omni Flash y Scenebuilder.</p>
+
+        <div class="credits-author">Rubén Sbarsky</div>
+        <div class="credits-role">Autor del tutorial.</div>
+
+        <div class="callout">
+          <p><strong>Versión del producto digital:</strong> V001 (<code>tutorial_google_flow_V001.html</code>)</p>
+          <p><strong>Fecha y hora de creación:</strong> 13/12/2026 — 16:09:15</p>
+          <p><strong>Arquitectura:</strong> Aplicación educativa autónoma (HTML5, CSS3, JavaScript ES6+ y SVG animado sin dependencias externas).</p>
+        </div>
+      </div>
+
+      <div class="tab-footer-nav">
+        <button class="nav-step-btn nav-prev" data-go="14">← Anterior: FUENTES</button>
+      </div>
+      <div class="author-signature">RUBÉN SBARSKY<br>VENI, VIDI, COGITAVI.</div>
+    </section>
+
+  </main>
+
+  <!-- Botones flotantes arrastrables: INICIO y ARRIBA -->
+  <button class="float-btn" id="btnFloatHome" aria-label="Ir a Inicio" title="Arrastra o pulsa para ir a INICIO">🏠 INICIO</button>
+  <button class="float-btn" id="btnFloatTop" aria-label="Subir al comienzo de la pestaña actual" title="Arrastra o pulsa para ir ARRIBA">↑ ARRIBA</button>
+
+  <div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. GESTIÓN DE ALMACENAMIENTO SEGURO (Clean Code)
+         ========================================================= */
+      const Storage = {
+        get(key, fallback) {
+          try {
+            const val = localStorage.getItem(key);
+            return val !== null ? JSON.parse(val) : fallback;
+          } catch (e) {
+            return fallback;
+          }
+        },
+        set(key, value) {
+          try {
+            localStorage.setItem(key, JSON.stringify(value));
+          } catch (e) {
+            /* Ignorar si localStorage está restringido */
+          }
+        }
+      };
+
+      /* =========================================================
+         2. PLANTILLA ÚNICA SVG ANIMADO + FALLBACK DATA URI
+         ========================================================= */
+      const tplElement = document.getElementById('hero-svg-template');
+      const rawSvgTemplate = tplElement ? tplElement.innerHTML.trim() : '';
+      if (tplElement) {
+        tplElement.remove();
+      }
+
+      function buildUniqueSvgMarkup(instanceSuffix) {
+        return rawSvgTemplate
+          .replace(/__GID_BG__/g, 'bg_' + instanceSuffix)
+          .replace(/__GID_CORE__/g, 'core_' + instanceSuffix)
+          .replace(/__GID_BEAM__/g, 'beam_' + instanceSuffix)
+          .replace(/__GID_GLOW__/g, 'glow_' + instanceSuffix);
+      }
+
+      function mountSvgInstance(containerId, instanceSuffix) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const markup = buildUniqueSvgMarkup(instanceSuffix);
+        container.innerHTML = markup;
+
+        const svgEl = container.querySelector('svg');
+        if (!svgEl || typeof svgEl.createSVGPoint !== 'function') {
+          const fallbackMarkup = markup.replace(/class="[^"]*"/g, '');
+          const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fallbackMarkup);
+          container.innerHTML = '<img src="' + encoded + '" alt="Ilustración de Google Flow Studio" />';
+        }
+      }
+
+      function ensureVisibleSvgsMounted() {
+        const homeStage = document.getElementById('svgHeroHome');
+        const creditsStage = document.getElementById('svgHeroCredits');
+        if (homeStage && !homeStage.querySelector('svg, img')) {
+          mountSvgInstance('svgHeroHome', 'home_' + Date.now());
+        }
+        if (creditsStage && !creditsStage.querySelector('svg, img')) {
+          mountSvgInstance('svgHeroCredits', 'credits_' + Date.now());
+        }
+      }
+
+      /* =========================================================
+         3. NAVEGACIÓN SPA DE PESTAÑAS E ÍNDICE LATERAL (#dr)
+         ========================================================= */
+      const sections = Array.from(document.querySelectorAll('.tab-section'));
+      const navChips = Array.from(document.querySelectorAll('#mainNav .chip[data-tab]'));
+      const drawer = document.getElementById('dr');
+      const menuBtn = document.getElementById('mb');
+      const progressFill = document.getElementById('progressFill');
+      let currentTabIndex = 0;
+
+      function toggleDrawer(forceState) {
+        const isOpen = typeof forceState === 'boolean'
+          ? forceState
+          : !drawer.classList.contains('o');
+        drawer.classList.toggle('o', isOpen);
+        menuBtn.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      function buildDrawerIndex() {
+        const header = document.createElement('div');
+        header.className = 'dr-header';
+        header.innerHTML = '<span>Índice del Tutorial</span><button class="tool-btn" id="closeDrBtn" aria-label="Cerrar índice">✕</button>';
+        drawer.appendChild(header);
+
+        sections.forEach((sec, idx) => {
+          const link = document.createElement('a');
+          const titleText = sec.dataset.t || (sec.querySelector('h2') ? sec.querySelector('h2').textContent : 'Sección ' + idx);
+          link.textContent = (idx ? idx + '. ' : '') + titleText;
+          link.setAttribute('role', 'button');
+          link.setAttribute('tabindex', '0');
+          link.addEventListener('click', () => {
+            goToTab(idx);
+            toggleDrawer(false);
+          });
+          link.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              goToTab(idx);
+              toggleDrawer(false);
+            }
+          });
+          drawer.appendChild(link);
+        });
+
+        const closeDrBtn = document.getElementById('closeDrBtn');
+        if (closeDrBtn) {
+          closeDrBtn.addEventListener('click', () => toggleDrawer(false));
+        }
+      }
+
+      function goToTab(index) {
+        const safeIndex = Math.max(0, Math.min(sections.length - 1, Number(index) || 0));
+        currentTabIndex = safeIndex;
+
+        sections.forEach((sec, idx) => {
+          sec.classList.toggle('active', idx === safeIndex);
+        });
+
+        navChips.forEach((chip) => {
+          const isMatch = Number(chip.dataset.tab) === safeIndex;
+          chip.classList.toggle('active', isMatch);
+          if (isMatch) {
+            chip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
+        });
+
+        const drawerLinks = Array.from(drawer.querySelectorAll('a'));
+        drawerLinks.forEach((a, idx) => {
+          a.classList.toggle('on', idx === safeIndex);
+        });
+
+        const pct = Math.round(((safeIndex + 1) / sections.length) * 100);
+        if (progressFill) {
+          progressFill.style.width = pct + '%';
+        }
+
+        if (safeIndex === 0) {
+          mountSvgInstance('svgHeroHome', 'home_tab');
+        } else if (safeIndex === 15) {
+          mountSvgInstance('svgHeroCredits', 'credits_tab');
+        }
+
+        Storage.set('gf_active_tab', safeIndex);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      buildDrawerIndex();
+
+      navChips.forEach((chip) => {
+        chip.addEventListener('click', () => goToTab(Number(chip.dataset.tab)));
+      });
+
+      document.querySelectorAll('[data-go]').forEach((btn) => {
+        btn.addEventListener('click', () => goToTab(Number(btn.dataset.go)));
+      });
+
+      menuBtn.addEventListener('click', () => toggleDrawer());
+      const homeIndexBtn = document.getElementById('ix');
+      if (homeIndexBtn) {
+        homeIndexBtn.addEventListener('click', () => toggleDrawer(true));
+      }
+
+      const startBtn = document.getElementById('btnStartTutorial');
+      if (startBtn) {
+        startBtn.addEventListener('click', () => goToTab(1));
+      }
+
+      const brandTrigger = document.getElementById('brandHomeTrigger');
+      if (brandTrigger) {
+        brandTrigger.addEventListener('click', () => goToTab(0));
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') toggleDrawer(false);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#dr, #mb, #ix')) {
+          toggleDrawer(false);
+        }
+      });
+
+      /* =========================================================
+         4. CONTROL DE ANIMACIÓN SVG (Pausa/Reanudación manual)
+         ========================================================= */
+      let animPaused = false;
+      const btnToggleAnimHome = document.getElementById('btnToggleAnimHome');
+      if (btnToggleAnimHome) {
+        btnToggleAnimHome.addEventListener('click', () => {
+          animPaused = !animPaused;
+          document.querySelectorAll('.hero-svg-stage svg *').forEach((el) => {
+            el.style.animationPlayState = animPaused ? 'paused' : 'running';
+          });
+          showToast(animPaused ? 'Animación pausada' : 'Animación reanudada');
+        });
+      }
+
+      /* =========================================================
+         5. CONTROLES Q&A (33 PREGUNTAS PLEGADAS POR DEFECTO)
+         ========================================================= */
+      const qaItems = Array.from(document.querySelectorAll('details.qa-item'));
+      const btnExpandAllQA = document.getElementById('btnExpandAllQA');
+      const btnCollapseAllQA = document.getElementById('btnCollapseAllQA');
+
+      if (btnExpandAllQA) {
+        btnExpandAllQA.addEventListener('click', () => {
+          qaItems.forEach((d) => { d.open = true; });
+        });
+      }
+
+      if (btnCollapseAllQA) {
+        btnCollapseAllQA.addEventListener('click', () => {
+          qaItems.forEach((d) => { d.open = false; });
+        });
+      }
+
+      /* =========================================================
+         6. PORTAPAPELES Y NOTIFICACIONES TOAST
+         ========================================================= */
+      const toastEl = document.getElementById('toastMsg');
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function copyTextSafely(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+
+        if (copied) {
+          showToast('Copiado al portapapeles');
+        } else {
+          showToast('No se pudo copiar automáticamente. Selecciona el texto manualmente.');
+        }
+      }
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.copyTarget;
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            copyTextSafely(targetEl.textContent);
+          }
+        });
+      });
+
+      /* =========================================================
+         7. BUSCADOR INTERNO EN TODAS LAS PESTAÑAS
+         ========================================================= */
+      const searchDrawer = document.getElementById('searchDrawer');
+      const searchInput = document.getElementById('searchInput');
+      const searchResults = document.getElementById('searchResults');
+
+      document.getElementById('btnToggleSearch').addEventListener('click', () => {
+        searchDrawer.classList.toggle('open');
+        if (searchDrawer.classList.contains('open')) {
+          searchInput.focus();
+        }
+      });
+
+      document.getElementById('btnCloseSearch').addEventListener('click', () => {
+        searchDrawer.classList.remove('open');
+      });
+
+      searchInput.addEventListener('input', () => {
+        const query = searchInput.value.trim().toLowerCase();
+        searchResults.innerHTML = '';
+        if (query.length < 2) return;
+
+        let hits = 0;
+        sections.forEach((sec, idx) => {
+          const text = sec.textContent;
+          const pos = text.toLowerCase().indexOf(query);
+          if (pos !== -1 && hits < 12) {
+            hits++;
+            const start = Math.max(0, pos - 45);
+            const snippet = text.slice(start, pos + 95).replace(/\s+/g, ' ').trim();
+            const item = document.createElement('button');
+            item.className = 'search-hit';
+            item.innerHTML = '<strong>' + (sec.dataset.t || 'Sección ' + idx) + '</strong>…' + snippet + '…';
+            item.addEventListener('click', () => {
+              goToTab(idx);
+              searchDrawer.classList.remove('open');
+            });
+            searchResults.appendChild(item);
+          }
+        });
+
+        if (hits === 0) {
+          searchResults.innerHTML = '<div class="search-hit">Sin resultados para «' + query + '».</div>';
+        }
+      });
+
+      /* =========================================================
+         8. TEMA CLARO/OSCURO, TAMAÑO DE FUENTE Y CHECKLIST
+         ========================================================= */
+      let fontScale = Storage.get('gf_font_scale', 1);
+      function applyFontScale() {
+        document.documentElement.style.setProperty('--font-scale', String(fontScale));
+        Storage.set('gf_font_scale', fontScale);
+      }
+      applyFontScale();
+
+      document.getElementById('btnFontInc').addEventListener('click', () => {
+        fontScale = Math.min(1.3, Number((fontScale + 0.08).toFixed(2)));
+        applyFontScale();
+      });
+
+      document.getElementById('btnFontDec').addEventListener('click', () => {
+        fontScale = Math.max(0.85, Number((fontScale - 0.08).toFixed(2)));
+        applyFontScale();
+      });
+
+      const savedDark = Storage.get('gf_dark_mode', false);
+      if (savedDark) document.documentElement.classList.add('dark');
+
+      document.getElementById('btnToggleTheme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        Storage.set('gf_dark_mode', isDark);
+      });
+
+      const savedChecks = Storage.get('gf_checks', {});
+      document.querySelectorAll('input[type="checkbox"][data-check]').forEach((cb) => {
+        const id = cb.dataset.check;
+        if (savedChecks[id]) {
+          cb.checked = true;
+          cb.closest('.check-item').classList.add('done');
+        }
+        cb.addEventListener('change', () => {
+          savedChecks[id] = cb.checked;
+          cb.closest('.check-item').classList.toggle('done', cb.checked);
+          Storage.set('gf_checks', savedChecks);
+        });
+      });
+
+      /* =========================================================
+         9. BOTONES FLOTANTES ARRASTRABLES (INICIO y ARRIBA)
+         ========================================================= */
+      function makeDraggableFloatingButton(btn, onTapAction) {
+        if (!btn) return;
+        let isDragging = false;
+        let moved = false;
+        let startX = 0;
+        let startY = 0;
+        let origLeft = 0;
+        let origTop = 0;
+
+        btn.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          moved = false;
+          const rect = btn.getBoundingClientRect();
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = rect.left;
+          origTop = rect.top;
+          btn.style.right = 'auto';
+          btn.style.bottom = 'auto';
+          btn.style.left = origLeft + 'px';
+          btn.style.top = origTop + 'px';
+          btn.setPointerCapture(e.pointerId);
+        });
+
+        btn.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+          const maxLeft = window.innerWidth - btn.offsetWidth - 6;
+          const maxTop = window.innerHeight - btn.offsetHeight - 6;
+          const nextLeft = Math.max(6, Math.min(maxLeft, origLeft + dx));
+          const nextTop = Math.max(6, Math.min(maxTop, origTop + dy));
+          btn.style.left = nextLeft + 'px';
+          btn.style.top = nextTop + 'px';
+        });
+
+        btn.addEventListener('pointerup', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          btn.releasePointerCapture(e.pointerId);
+          if (!moved) {
+            onTapAction();
+          }
+        });
+      }
+
+      makeDraggableFloatingButton(document.getElementById('btnFloatHome'), () => {
+        goToTab(0);
+      });
+
+      makeDraggableFloatingButton(document.getElementById('btnFloatTop'), () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const activeSec = sections[currentTabIndex];
+        if (activeSec) {
+          activeSec.scrollTop = 0;
+        }
+      });
+
+      /* =========================================================
+         10. IMPRESIÓN Y EXPORTACIÓN A PDF (Preparación completa)
+         ========================================================= */
+      let previousOpenDetails = [];
+
+      function prepareBeforePrint() {
+        mountSvgInstance('svgHeroHome', 'print_home');
+        mountSvgInstance('svgHeroCredits', 'print_credits');
+        previousOpenDetails = qaItems.map((d) => d.open);
+        qaItems.forEach((d) => { d.open = true; });
+      }
+
+      function restoreAfterPrint() {
+        qaItems.forEach((d, idx) => {
+          d.open = Boolean(previousOpenDetails[idx]);
+        });
+      }
+
+      window.addEventListener('beforeprint', prepareBeforePrint);
+      window.addEventListener('afterprint', restoreAfterPrint);
+
+      document.getElementById('btnPrint').addEventListener('click', () => {
+        try {
+          prepareBeforePrint();
+          window.print();
+        } catch (err) {
+          showToast('Abre este archivo directamente en el navegador y utiliza Ctrl+P o Cmd+P');
+        }
+      });
+
+      /* =========================================================
+         11. INICIALIZACIÓN Y VIGILANCIA DE SVG
+         ========================================================= */
+      mountSvgInstance('svgHeroHome', 'init_home');
+      mountSvgInstance('svgHeroCredits', 'init_credits');
+      const initialTab = Storage.get('gf_active_tab', 0);
+      goToTab(initialTab);
+      setInterval(ensureVisibleSvgsMounted, 2500);
+    })();
+  </script>
+</body>
+</html>
